@@ -194,5 +194,5 @@ document.querySelectorAll("[data-school]").forEach(e=>e.textContent=CFG.school||
 document.addEventListener("click",e=>{const a=e.target.closest("[data-jump]");if(!a)return;e.preventDefault();const go=()=>{const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth"})};if(location.hash!==a.getAttribute("href")){location.hash=a.getAttribute("href");setTimeout(go,120)}else go()});
 header();Cart.badge();route();
 let seen=false;try{seen=localStorage.getItem("mtvb_guest_ok")==="1"}catch(e){}
-if(!u0&&!seen&&!/^#sim-/.test(location.hash))setTimeout(()=>auth("reg"),700);
+if(!u0&&!seen&&!/^#(sim-|khao-sat)/.test(location.hash))setTimeout(()=>auth("reg"),700);
 }

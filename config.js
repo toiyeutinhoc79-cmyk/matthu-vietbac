@@ -3,7 +3,7 @@
    Để trống: ứng dụng lưu tài khoản và tiến độ ngay trên máy (chế độ thử). */
 window.MTVB_CONFIG={
   sheetUrl:"",
-  appUrl:"https://claude.ai/artifact/XQHpv4KxE3fxHkBjkJ6Nnf", // link dùng khi app chạy trong Claude; khi app chạy trên website riêng (Netlify, Vercel…), app tự dùng địa chỉ website
+  appUrl:"https://matthu-vietbac.vercel.app/", // website chính thức của app (in trên poster, mã QR, nút chia sẻ)
   zalo:"",                         // số Zalo nhận đơn hàng, ví dụ "0912 345 678" (có số thì hiện nút "Nhắn Zalo")
   zaloName:"Vũ Thị Dương Thùy",    // tên tài khoản Zalo hiển thị trên thẻ liên hệ và poster
   zaloImg:"img/zalo.png",          // ảnh mã QR Zalo
