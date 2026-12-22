@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mật thư Việt Bắc</title>
+<meta name="description" content="Học Sử, Văn, GDCD qua di sản Thái Nguyên: giải mật thư, chơi 8 trò chơi tại 8 di tích, tích dấu Hộ chiếu Việt Bắc và đặt Trà Mật thư do học sinh thiết kế.">
+<meta name="theme-color" content="#123d22">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mật thư Việt Bắc">
+<meta property="og:title" content="Mật thư Việt Bắc – Học Sử, Văn, GDCD qua di sản Thái Nguyên">
+<meta property="og:description" content="Giải mật thư tại 8 di tích, tích dấu Hộ chiếu Việt Bắc và đặt Chè Thái Nguyên của nhóm khởi nghiệp Trường THCS Vạn Xuân 1.">
+<meta property="og:image" content="img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#gioi-thieu"><svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="14" width="56" height="38" rx="5" fill="#e8d3a8"/><path d="M4 18l28 20 28-20" fill="none" stroke="#3b2a10" stroke-width="3"/><path d="M32 6c10 6 12 16 4 24-8-6-10-16-4-24z" fill="#5fbf7f"/><circle cx="32" cy="40" r="9" fill="#b8322a"/><path d="M32 34l1.8 3.9 4.2.4-3.2 2.8 1 4.1-3.8-2.2-3.8 2.2 1-4.1-3.2-2.8 4.2-.4z" fill="#f2c94c"/></svg><span>Mật thư Việt Bắc<small>SV_STARTUP lần thứ IX · Khối THCS</small></span></a>
+  <div class="hact">
+    <button class="hbtn" id="sndBtn" aria-label="Bật/tắt âm thanh"></button>
+    <button class="hbtn" id="cartBtn" aria-label="Giỏ hàng"><span id="cartI"></span><b class="cn" id="cartN">0</b></button>
+    <button class="uchip" id="userChip"></button>
+  </div>
+</header>
+<nav class="tabs" id="tabs">
+  <a href="#gioi-thieu" data-i="home">Giới thiệu</a><a href="#ban-do" data-i="map">Hành trình</a><a href="#phong-hoc" data-i="book">Phòng học</a><a href="#cua-hang" data-i="bag">Mua trà</a><a href="#ho-chieu" data-i="passport">Hộ chiếu</a><a href="#du-an" data-i="file">Dự án</a>
+</nav>
+
+<main>
+<!-- GIỚI THIỆU -->
+<section class="view" id="v-gioi-thieu">
+  <div class="band land"><div class="hillbg" aria-hidden="true"><i></i><i></i><i></i></div><div class="wrap">
+    <div class="grid">
+      <div class="rv">
+        <span class="kick" id="hello">Xin chào bạn!</span>
+        <h1>Mật thư <em>Việt Bắc</em></h1>
+        <p class="lead">Học Lịch sử, Ngữ văn, GDCD qua di sản Thái Nguyên cùng AI</p>
+        <p>Giải mật thư tại 8 di tích, vượt 8 trò chơi liên môn, tích dấu vào Hộ chiếu Việt Bắc và đổi ưu đãi Trà Mật thư, đặc sản chè Thái Nguyên trong hộp do chính học sinh thiết kế.</p>
+        <div class="row ctas"><a class="btn big" href="#ban-do" id="ctaGo"></a><a class="btn ghost big" href="#cua-hang" id="ctaShop"></a></div>
+      </div>
+      <div class="hstage rv" id="hstage">
+        <div class="env3"><b>Mật thư số 1</b><span>20-9-14 / 11-5-15</span><i class="seal3"></i></div>
+        <div class="hboxes" id="heroBoxes"></div>
+        <div class="floaty f1" id="fl1"></div><div class="floaty f2" id="fl2"></div><div class="floaty f3" id="fl3"></div>
+      </div>
+    </div>
+    <div class="nums" id="nums"></div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <div class="shead rv"><span class="kick dark">8 trạm · 8 trò chơi</span><h2>Mỗi di tích là một trò chơi</h2><p>Giải mật thư để mở cửa trạm, rồi chơi để học. Trả lời đúng có tiếng chuông và lời khen của Búp Chè, sai thì được động viên và gợi ý.</p></div>
+    <div class="gshow" id="gshow"></div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <div class="shead rv"><span class="kick dark">Phòng học liên môn</span><h2>Học sâu hơn: Ngữ văn, GDCD, Lịch sử – Địa lí</h2><p>Mỗi trạm di tích mở ra những bài học bám chương trình THCS: đọc truyền thuyết, làm thơ lục bát, viết nghị luận, xử lí tình huống công dân, lập kế hoạch chi tiêu và thử kinh doanh Trà Mật thư.</p></div>
+    <div class="rpeek" id="roomPeek"></div>
+  </div></div>
+
+  <div class="band engageband"><div class="wrap">
+    <div class="shead rv"><span class="kick dark">Mỗi ngày một mật thư</span><h2>Nhập vai, thi đua, khoe tác phẩm</h2><p>Truyện tương tác lịch sử 4 chương, mật thư mới mỗi ngày giữ chuỗi, Bảng vàng theo cá nhân và theo lớp, triển lãm thơ văn của chính học sinh.</p></div>
+    <div id="engage"></div>
+  </div></div>
+
+  <div class="band soft"><div class="wrap">
+    <div class="shead rv"><span class="kick dark">Ai cũng tham gia được</span><h2>Chỉ cần một chiếc điện thoại</h2><p>Tạo tài khoản trong 30 giây để lưu con dấu và điểm thưởng. Khách du lịch có thể chơi thử ngay, không cần đăng ký.</p></div>
+    <div class="who">
+      <div class="rv"><div class="ico" data-ic="flame"></div><h3>Học sinh THCS</h3>
+        <ol><li>Đăng ký tài khoản bằng tên và lớp.</li><li>Giải mật thư A=1 … Z=26 để mở trạm.</li><li>Chơi trò chơi liên môn, đạt 2 sao để nhận dấu.</li><li>Lên cấp: Tân binh → Hiệp sĩ Việt Bắc.</li></ol>
+        <a class="btn tea" href="#ban-do">Vào Hành trình</a></div>
+      <div class="rv"><div class="ico" style="background:#2563eb" data-ic="flask"></div><h3>Thầy cô</h3>
+        <ol><li>Chiếu Phòng mô phỏng Địa lí, giao hoạt động Ngữ văn, GDCD theo lớp 6 – 9.</li><li>Giao trạm mật thư làm bài tập trải nghiệm.</li><li>Xem tiến độ của học sinh trong bảng tính Google của nhóm.</li></ol>
+        <a class="btn tea" style="background:#2563eb" href="#mo-phong">Mở Phòng mô phỏng</a></div>
+      <div class="rv"><div class="ico" style="background:var(--wax)" data-ic="pin"></div><h3>Du khách và người dân</h3>
+        <ol><li>Quét mã QR tại di tích.</li><li>Đọc chuyện di tích 1 phút, chơi 1 trò 3 phút.</li><li>Đủ 4 dấu được giảm 10% khi mua trà.</li></ol>
+        <a class="btn" href="#cua-hang">Đặt Trà Thái Nguyên</a></div>
+    </div>
+  </div></div>
+
+  <div class="band kraftband"><div class="wrap two">
+    <div class="rv">
+      <span class="kick dark">Trà Thái Nguyên của nhóm</span>
+      <h2>Chè sạch, thơm ngon, đậm đà trọn vị</h2>
+      <p>Sản phẩm thật của nhóm khởi nghiệp <span data-school></span>: Trà Tôm Nõn Thượng Hạng trong hộp quà vàng cam, Trà Đặc sản Thái Nguyên gói hút chân không, túi quà biếu tặng và gói trà nhỏ. Giá theo bảng báo giá của nhóm: 100 g 30.000 đ, 200 g 60.000 đ, 500 g 150.000 đ. Thanh toán chuyển khoản bằng mã VietQR hoặc tiền mặt khi nhận.</p>
+      <ul class="ticks" id="ticks"></ul>
+      <div class="row"><a class="btn" href="#cua-hang">Xem sản phẩm và giá</a><a class="btn alt" href="#khao-sat">Khảo sát 1 phút</a></div>
+    </div>
+    <div class="peek rv" id="shopPeek"></div>
+  </div></div>
+
+  <div class="band promoband"><div class="wrap">
+    <div class="shead rv"><span class="kick dark">Quà tặng · Đại sứ · Liên hệ</span><h2>Mua làm quà, đặt cho tập thể, cùng lan tỏa</h2><p>Mỗi hộp trà bán ra là một người nữa biết đến di sản Thái Nguyên. Chọn quà theo mùa, đặt số lượng cho trường, công ty, hoặc trở thành Đại sứ Trà Mật thư.</p></div>
+    <div id="promoLand"></div>
+    <div id="reactLand" style="margin-top:18px"></div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <div class="shead rv"><span class="kick dark">Vòng khép kín</span><h2>Học · Chơi · Mua · Lan tỏa</h2></div>
+    <div class="loop" id="loop"></div>
+  </div></div>
+
+  <footer class="band"><div class="wrap cols">
+    <div><b>Mật thư Việt Bắc</b><p>Dự án tham dự Cuộc thi “Học sinh, sinh viên với ý tưởng khởi nghiệp” lần thứ IX (SV_STARTUP), khối THCS, lĩnh vực Giáo dục, văn hóa, du lịch.</p><p class="note" style="color:#9fb8a6">Ảnh di tích là tư liệu sưu tầm dùng cho học tập. Số liệu mô phỏng được làm tròn để minh họa. Âm thanh được tạo trực tiếp trong trình duyệt.</p></div>
+    <div><b>Đi nhanh</b><p><a href="#ban-do">Hành trình 8 trạm</a><br><a href="#phong-hoc">Phòng học 3 môn</a><br><a href="#cua-hang">Trà Mật thư</a><br><a href="#lan-toa">Quà tặng &amp; Đại sứ</a><br><a href="#khao-sat">Khảo sát ý kiến</a><br><a href="#du-an">Hồ sơ dự án</a></p></div>
+    <div><b>Liên hệ nhóm dự án</b><p id="contact"></p></div>
+  </div></footer>
+</section>
+
+<!-- HÀNH TRÌNH -->
+<section class="view" id="v-ban-do">
+  <div class="band hero"><div class="wrap grid">
+    <div>
+      <span class="kick">Hành trình Việt Bắc</span>
+      <h1>8 mật thư, 8 trò chơi, 8 di sản</h1>
+      <p>Giải mật thư mở trạm, chơi để học, đạt từ 2 sao để nhận con dấu.</p>
+      <div class="lvl" id="lvl"></div>
+      <div class="prog" aria-label="Tiến độ"><i id="progBar"></i></div>
+      <p style="margin-top:8px" id="progTxt"></p>
+    </div>
+    <div class="mapbox" id="map"><svg id="mapSvg" role="img" aria-label="Sơ đồ hành trình 8 trạm"></svg></div>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <h2>Các trạm mật thư</h2>
+    <p class="note">Sơ đồ chỉ thể hiện vị trí tương đối. Ảnh minh họa là tư liệu sưu tầm; trước khi nộp nên thay bằng ảnh nhóm tự chụp hoặc ghi rõ nguồn.</p>
+    <div class="cards" id="cards"></div>
+  </div></div>
+</section>
+
+<section class="view" id="v-tram"><div class="band"><div class="wrap" id="tram"></div></div></section>
+
+<!-- MÔ PHỎNG -->
+<section class="view" id="v-phong-hoc"><div class="roombar" data-r="hoc"></div><div class="hocwrap" id="hocIn"></div></section>
+<section class="view" id="v-mo-phong"><div class="roombar" data-r="lab"></div><div class="labwrap">
+  <div class="labhead">
+    <div class="t"><div class="lg"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div>
+      <div><h1>Phòng thí nghiệm Mô phỏng Lịch sử – Địa lí <span class="pill">Lớp 6 – Lớp 9</span></h1><p id="labSub"></p></div></div>
+    <div class="grades" id="grades"></div>
+  </div>
+  <div class="subt" id="subt"></div>
+  <div class="bench">
+    <div class="stagec"><div class="sh"><div><h2 id="simT"></h2><p id="simD"></p></div><button class="lbtn" id="simReset">↺ Đặt lại</button></div><div id="stageTop"></div><div class="stage" id="stage"></div><div id="stageBot"></div></div>
+    <div class="panel" id="panel"></div>
+  </div>
+  <div class="labfoot"><span>Số liệu được làm tròn để minh họa, đối chiếu với sách giáo khoa khi dạy học.</span><a href="https://share.gemini.google/GCWD5nf97DFi" target="_blank" rel="noopener">Bản gốc trên Gemini ↗</a></div>
+</div></section>
+
+<!-- GÓC NGỮ VĂN, GÓC GDCD -->
+<section class="view" id="v-ngu-van"><div class="roombar" data-r="van"></div><div class="band"><div class="wrap" id="vanIn"></div></div></section>
+<section class="view" id="v-gdcd"><div class="roombar" data-r="cd"></div><div class="band"><div class="wrap" id="cdIn"></div></div></section>
+
+<!-- CỬA HÀNG -->
+<section class="view" id="v-cua-hang">
+  <div class="band shophero"><div class="wrap grid">
+    <div class="rv">
+      <span class="kick">Chè Thái Nguyên · Hương vị đất Việt</span>
+      <h1>Thưởng trà Thái Nguyên, nhớ về Việt Bắc</h1>
+      <p>Sản phẩm thật của nhóm khởi nghiệp <span data-school></span>: Trà Tôm Nõn Thượng Hạng, Trà Đặc sản Thái Nguyên, túi quà biếu tặng và gói trà nhỏ. Chè sạch, thơm ngon, đậm đà trọn vị.</p>
+      <div class="perks" id="perks"></div>
+    </div>
+    <div class="shopstage" id="shopHero"></div>
+  </div></div>
+  <div class="band shopnav"><div class="wrap"><div class="snav"><a href="#lan-toa" data-pto="finder">Chọn quà 30 giây</a><a href="#lan-toa" data-pto="bulk">Đặt số lượng lớn</a><a href="#cua-hang" data-jump="bangGia">Bảng giá</a><a href="#cua-hang" data-jump="mauMoiB">Mẫu hộp mới</a><a href="#cua-hang" data-jump="danhGia">Đánh giá</a><a href="#khao-sat">Khảo sát 1 phút</a><a href="#lan-toa" data-pto="amb">Đại sứ lan tỏa</a><a href="#lan-toa" data-pto="lienhe">Liên hệ Zalo</a></div><div id="shopBan"></div></div></div>
+  <div class="band realband"><div class="wrap">
+    <div class="shead rv"><span class="kick dark">Ảnh và video thật</span><h2>Sản phẩm của nhóm khởi nghiệp <span data-school></span></h2><p>Hộp Trà Tôm Nõn, gói hút chân không, túi quà xanh và đỏ: chạm vào ảnh để xem chi tiết và đặt hàng.</p></div>
+    <div class="realg"><div class="vid rv"><video id="spVid" src="img/sp/video.mp4" poster="img/sp/video.jpg" controls muted playsinline preload="none" aria-label="Video giới thiệu sản phẩm"></video><span class="vtag">Video sản phẩm</span></div><div class="rgal" id="realGal"></div></div>
+  </div></div>
+
+  <div class="band priceband" id="bangGia"><div class="wrap">
+    <div class="shead rv"><span class="kick dark">Bảng báo giá</span><h2>Chè Thái Nguyên – Hương vị đất Việt</h2><p>Giá chè tính theo khối lượng. Hộp quà, túi quà cộng thêm tiền bao bì.</p></div>
+    <div class="pricegrid" id="priceTab"></div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <div class="filters">
+      <div class="chips" id="lines"></div>
+      <div class="row"><span class="note" id="pcount"></span></div>
+    </div>
+    <div class="chips occ" id="occs"></div>
+    <div class="pgrid" id="pgrid"></div>
+    <p class="note" style="margin-top:14px">Giá theo Bảng báo giá chè Thái Nguyên của nhóm. Thanh toán chuyển khoản bằng mã VietQR hoặc tiền mặt khi nhận hàng.</p>
+  </div></div>
+
+
+  <div class="band soft" id="mauMoiB"><div class="wrap">
+    <div class="shead rv"><span class="kick dark">Mẫu hộp mới · Bình chọn</span><h2>Bạn thích mẫu hộp nào nhất?</h2><p>Bốn mẫu phối màu từ chính hộp Trà Tôm Nõn của nhóm: giữ logo trường, cành hoa chè, đồi chè; đổi màu theo từng dịp tặng quà.</p></div>
+    <div id="mauMoi"></div>
+  </div></div>
+
+  <div class="band" id="danhGia"><div class="wrap">
+    <div class="shead rv"><span class="kick dark">Khách hàng nói gì</span><h2>Cảm nhận về trà và về app</h2><p>Mỗi lời đánh giá ở đây do khách hàng thật gửi và được cô phụ trách duyệt. Nhóm không tự viết đánh giá.</p></div>
+    <div id="revIn"></div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <div class="shead rv"><span class="kick dark">Cách pha</span><h2>Pha một ấm chè Thái Nguyên ngon</h2></div>
+    <div class="brewg" id="brew"></div>
+    <div class="trust" id="trust"></div>
+  </div></div>
+</section>
+
+<!-- LAN TỎA -->
+<section class="view" id="v-lan-toa"><div id="promoIn"></div></section>
+
+<!-- HỘ CHIẾU -->
+<section class="view" id="v-ho-chieu"><div class="band"><div class="wrap">
+  <div class="prof" id="prof"></div>
+  <h2 style="margin-top:28px">Hộ chiếu Việt Bắc</h2>
+  <p id="passTxt"></p>
+  <div class="pass" id="pass"></div>
+  <div id="cert" style="margin-top:20px"></div>
+  <h2 style="margin-top:28px">Huy hiệu Phòng học</h2>
+  <p class="note">Đạt từ 2 sao ở mỗi hoạt động Ngữ văn, GDCD để nhận huy hiệu.</p>
+  <div class="bdg" id="bdg"></div>
+  <div id="myWork"></div>
+  <h2 style="margin-top:28px">Hoạt động gần đây</h2>
+  <ul class="hist" id="hist"></ul>
+  <div class="row" style="margin-top:18px" id="profAct"></div>
+</div></div></section>
+
+<!-- DỰ ÁN -->
+<section class="view" id="v-khao-sat"><div id="surIn"></div></section>
+
+<section class="view" id="v-du-an"><div class="band"><div class="wrap">
+  <h1>Một vòng khép kín: Học, Chơi, Mua, Lan tỏa</h1>
+  <p>Ba mảnh ý tưởng (app học liên môn, du lịch di tích, hộp trà) nối với nhau bằng một vật: chiếc hộp trà chứa mật thư. Hộp trà là kênh bán hàng, đồng thời là “vé vào” bài học.</p>
+  <div class="flow">
+    <div><b>Học</b><span>HS THCS giải mật thư, chơi trò chơi liên môn, học qua phòng mô phỏng</span></div>
+    <div><b>Chơi</b><span>Khách du lịch quét QR tại di tích, 3 – 5 phút một trạm</span></div>
+    <div><b>Mua</b><span>Đủ dấu được ưu đãi trà; hộp trà mang mật thư mới</span></div>
+    <div><b>Lan tỏa</b><span>Người được tặng mở hộp, quét QR, lại bước vào hành trình</span></div>
+  </div>
+  <h2>Nhóm dự án</h2>
+  <div id="teamDA"></div>
+  <h2 style="margin-top:28px">Dữ liệu được lưu ở đâu?</h2>
+  <div class="dstore" id="dstore"></div>
+  <h2 style="margin-top:28px">Mô hình kinh doanh (Business Model Canvas)</h2>
+  <div class="bmc" id="bmc"></div>
+  <h2 style="margin-top:28px">Đối chiếu tiêu chí chấm Vòng Bán kết</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Tiêu chí</th><th>Điểm</th><th>Dự án cần thể hiện</th></tr></thead><tbody id="crit"></tbody></table></div>
+  <h2 style="margin-top:28px">Lộ trình</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Thời gian</th><th>Việc của nhóm học sinh</th></tr></thead><tbody id="road"></tbody></table></div>
+</div></div></section>
+</main>
+
+<!-- Búp Chè: linh vật động viên -->
+<button class="mascot" id="mascot" aria-live="polite" aria-label="Búp Chè"><span class="bub"></span><svg viewBox="0 0 80 96" aria-hidden="true"><ellipse cx="40" cy="92" rx="20" ry="4" fill="#0003"/><path d="M40 88V60" stroke="#3f6212" stroke-width="5" stroke-linecap="round"/><path d="M40 70C20 68 12 54 16 40c14 4 22 14 24 30z" fill="#65a30d"/><path d="M40 74c20-2 28-16 24-30-14 4-22 14-24 30z" fill="#84cc16"/><g class="mhead"><path d="M40 62c-16-6-20-26-12-44 4-8 8-12 12-16 4 4 8 8 12 16 8 18 4 38-12 44z" fill="#bef264" stroke="#65a30d" stroke-width="2"/><g class="eyes"><ellipse cx="33" cy="36" rx="3" ry="4" fill="#1a2e05"/><ellipse cx="47" cy="36" rx="3" ry="4" fill="#1a2e05"/><circle cx="34" cy="34.5" r="1" fill="#fff"/><circle cx="48" cy="34.5" r="1" fill="#fff"/></g><circle cx="28" cy="44" r="3" fill="#f9a8d4" opacity=".8"/><circle cx="52" cy="44" r="3" fill="#f9a8d4" opacity=".8"/><path class="mouth" d="M34 46q6 6 12 0" stroke="#1a2e05" stroke-width="2.4" fill="none" stroke-linecap="round"/></g></svg></button>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mback" data-close></div><div class="mbox"><button class="mx" data-close aria-label="Đóng"></button><div id="modalIn"></div></div></div>
+<aside class="drawer" id="drawer" aria-label="Giỏ hàng"><div class="dback" id="dback"></div><div class="dbox"><div class="dhead"><h3 id="dTitle"></h3><button class="mx" id="dClose" aria-label="Đóng"></button></div><div id="drawerIn"></div></div></aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/store.js"></script>
+<script src="js/sims.js"></script>
+<script src="js/games.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/pay.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/story.js"></script>
+<script src="js/deep.js"></script>
+<script src="js/social.js"></script>
+<script src="js/hoc.js"></script>
+<script src="js/promo.js"></script>
+<script src="js/review.js"></script>
+<script src="js/survey.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

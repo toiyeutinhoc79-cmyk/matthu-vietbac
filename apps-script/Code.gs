@@ -1,0 +1,211 @@
+/**
+ * MẬT THƯ VIỆT BẮC – Máy chủ lưu dữ liệu bằng Google Sheets
+ * Cách dùng: xem HUONG-DAN.md. Chạy hàm setup() một lần, sau đó Triển khai > Ứng dụng web.
+ */
+const FOLDER_ID = '136bq4XKU3ka2JvTPsjXdUpvG7nBDuK3M';           // thư mục "DỰ ÁN KHỞI NGHIỆP"
+const FILE_NAME = 'Mật thư Việt Bắc – Dữ liệu ứng dụng';
+const SHEETS = {
+  TaiKhoan: ['Thời gian', 'Tên đăng nhập', 'Họ tên', 'Vai trò', 'Trường', 'Lớp', 'Mã băm mật khẩu'],
+  TienDo:   ['Thời gian', 'Tên đăng nhập', 'Mã trạm', 'Tên trạm', 'Trò chơi', 'Điểm', 'Điểm tối đa', 'Số sao', 'Đã nhận dấu'],
+  DonHang:  ['Thời gian', 'Mã đơn', 'Tên đăng nhập', 'Khách hàng', 'Số điện thoại', 'Cách nhận', 'Địa chỉ', 'Sản phẩm', 'Tạm tính', 'Giảm giá', 'Phí giao', 'Thanh toán', 'Ghi chú', 'Trạng thái'],
+  TacPham:  ['Thời gian', 'Mã', 'Tên đăng nhập', 'Tác giả', 'Lớp', 'Loại', 'Tiêu đề', 'Nội dung', 'Duyệt'],
+  BinhChon: ['Thời gian', 'Tên đăng nhập', 'Chủ đề', 'Lựa chọn', 'Lí do'],
+  DanhGia:  ['Thời gian', 'Mã', 'Tên hiển thị', 'Đánh giá về', 'Số sao', 'Nội dung', 'Duyệt'],
+  TuongTac: ['Thời gian', 'Loại', 'Mã máy'],
+  KhaoSat:  ['Thời gian', 'Đối tượng', 'Đã dùng thử', 'Hương vị trà', 'Bao bì', 'Giá', 'App dễ dùng', 'Biết thêm di tích', 'Mua, giới thiệu', 'Mẫu hộp thích', 'Góp ý']
+};
+
+/** Chạy MỘT LẦN: tạo bảng tính trong thư mục DỰ ÁN KHỞI NGHIỆP và các trang tính. */
+function setup() {
+  const folder = DriveApp.getFolderById(FOLDER_ID);
+  const found = folder.getFilesByName(FILE_NAME);
+  let ss;
+  if (found.hasNext()) {
+    ss = SpreadsheetApp.open(found.next());
+  } else {
+    ss = SpreadsheetApp.create(FILE_NAME);
+    DriveApp.getFileById(ss.getId()).moveTo(folder);
+  }
+  Object.keys(SHEETS).forEach(function (name) {
+    const head = SHEETS[name];
+    const sh = ss.getSheetByName(name) || ss.insertSheet(name);
+    sh.getRange(1, 1, 1, head.length).setValues([head])
+      .setFontWeight('bold').setBackground('#1d5c34').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+    sh.autoResizeColumns(1, head.length);
+  });
+  ss.getSheets().forEach(function (sh) {
+    if (!SHEETS[sh.getName()] && ss.getSheets().length > 1) ss.deleteSheet(sh);
+  });
+  PropertiesService.getScriptProperties().setProperty('SS_ID', ss.getId());
+  Logger.log('Đã tạo bảng tính: ' + ss.getUrl());
+}
+
+function doGet() { return out_({ ok: true, service: 'Mật thư Việt Bắc' }); }
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const body = JSON.parse(e.postData.contents);
+    return out_(Object.assign({ ok: true }, handle_(body)));
+  } catch (err) {
+    return out_({ ok: false, error: String(err && err.message || err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function handle_(b) {
+  const u = String(b.username || '').trim().toLowerCase();
+  switch (b.action) {
+    case 'register': {
+      if (!/^[a-z0-9_.]{3,30}$/.test(u)) throw new Error('Tên đăng nhập không hợp lệ.');
+      if (!/^[0-9a-fx]{6,64}$/.test(String(b.hash))) throw new Error('Dữ liệu mật khẩu không hợp lệ.');
+      if (findUser_(u)) throw new Error('Tên đăng nhập này đã có người dùng.');
+      sheet_('TaiKhoan').appendRow([new Date(), u, clean_(b.name, 60), clean_(b.role, 20), clean_(b.school, 80), clean_(b.cls, 20), String(b.hash)]);
+      return { user: { username: u, name: b.name, role: b.role, school: b.school, cls: b.cls } };
+    }
+    case 'login': {
+      const f = findUser_(u);
+      if (!f || String(f[6]) !== String(b.hash)) throw new Error('Sai tên đăng nhập hoặc mật khẩu.');
+      return { user: { username: u, name: f[2], role: f[3], school: f[4], cls: f[5] }, progress: progress_(u) };
+    }
+    case 'progress': {
+      auth_(u, b.hash);
+      sheet_('TienDo').appendRow([new Date(), u, clean_(b.station, 20), clean_(b.stationName, 60), clean_(b.game, 40),
+        Number(b.score) || 0, Number(b.max) || 0, Number(b.stars) || 0, b.stamped ? 'Có' : 'Chưa']);
+      return {};
+    }
+    case 'load': {
+      auth_(u, b.hash);
+      return { progress: progress_(u) };
+    }
+    case 'order': {
+      const id = 'MT' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyMMddHHmmss');
+      sheet_('DonHang').appendRow([new Date(), id, u, clean_(b.name, 60), clean_(b.phone, 20), clean_(b.way, 40), clean_(b.address, 160),
+        clean_(b.items, 1000), Number(b.subtotal) || 0, Number(b.discount) || 0, Number(b.ship) || 0, Number(b.total) || 0, clean_(b.note, 300), b.pay === 'ck' ? 'Chờ xác nhận chuyển khoản' : 'Mới']);
+      return { orderId: id };
+    }
+    case 'board': {
+      // Điểm Bảng vàng = tổng số sao tốt nhất ở mỗi trạm/hoạt động × 10. Chỉ trả tên gọi và lớp.
+      const acc = sheet_('TaiKhoan').getDataRange().getValues(), info = {};
+      for (let i = 1; i < acc.length; i++) info[String(acc[i][1]).toLowerCase()] = { name: String(acc[i][2]).trim().split(/\s+/).pop(), cls: String(acc[i][5] || '') };
+      const v = sheet_('TienDo').getDataRange().getValues(), best = {};
+      for (let i = 1; i < v.length; i++) {
+        const k = String(v[i][1]) + '|' + String(v[i][2]);
+        best[k] = Math.max(best[k] || 0, Number(v[i][7]) || 0);
+      }
+      const pts = {};
+      Object.keys(best).forEach(function (k) { const user = k.split('|')[0]; pts[user] = (pts[user] || 0) + best[k] * 10; });
+      const people = Object.keys(pts).filter(function (x) { return info[x]; })
+        .map(function (x) { return { u: x, name: info[x].name, cls: info[x].cls, pts: pts[x] }; })
+        .sort(function (a, b) { return b.pts - a.pts; }).slice(0, 100);
+      return { people: people };
+    }
+    case 'vote': {
+      auth_(u, b.hash);
+      const sh = sheet_('BinhChon'), v = sh.getDataRange().getValues(), topic = clean_(b.topic, 20);
+      const row = [new Date(), u, topic, clean_(b.choice, 30), clean_(b.reason, 500)];
+      for (let i = 1; i < v.length; i++) if (String(v[i][1]) === u && String(v[i][2]) === topic) { sh.getRange(i + 1, 1, 1, 5).setValues([row]); return {}; }
+      sh.appendRow(row);
+      return {};
+    }
+    case 'votes': {
+      const v = sheet_('BinhChon').getDataRange().getValues(), C = ['Đồng ý', 'Không đồng ý', 'Còn phân vân'], n = [0, 0, 0], map = {};
+      for (let i = 1; i < v.length; i++) if (String(v[i][2]) === String(b.topic)) { const c = String(v[i][3]), k = C.indexOf(c); if (k >= 0) n[k]++; map[c] = (map[c] || 0) + 1; }
+      return { counts: n, map: map };
+    }
+    case 'review': {
+      // Khách viết đánh giá: lưu với trạng thái "Chưa"; chỉ hiện khi cô ghi "Có" ở cột Duyệt
+      const stars = Math.max(1, Math.min(5, Number(b.stars) || 0)), text = clean_(b.content, 400);
+      if (text.length < 10) throw new Error('Nội dung đánh giá quá ngắn.');
+      const id = 'DG' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyMMddHHmmss');
+      sheet_('DanhGia').appendRow([new Date(), id, clean_(b.name, 40) || 'Khách hàng', b.about === 'app' ? 'App' : 'Trà', stars, text, 'Chưa']);
+      return { id: id };
+    }
+    case 'reviews': {
+      const v = sheet_('DanhGia').getDataRange().getValues(), w = [];
+      for (let i = v.length - 1; i >= 1 && w.length < 60; i--) if (String(v[i][6]).trim() === 'Có')
+        w.push({ at: v[i][0], name: String(v[i][2]), about: String(v[i][3]), stars: Number(v[i][4]) || 0, content: String(v[i][5]) });
+      return { reviews: w };
+    }
+    case 'react': {
+      // Lượt thích (mỗi máy tính một lần) và lượt chia sẻ thật
+      const kind = b.kind === 'share' ? 'share' : 'like', dev = clean_(b.device, 20), sh = sheet_('TuongTac');
+      if (kind === 'like') { const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (v[i][1] === 'like' && String(v[i][2]) === dev) return {}; }
+      sh.appendRow([new Date(), kind, dev]);
+      return {};
+    }
+    case 'survey': {
+      // Phiếu khảo sát: không có họ tên, số điện thoại
+      const a = JSON.parse(b.answers || '{}'), K = ['who', 'tried', 'taste', 'pack', 'price', 'easy', 'learn', 'buy', 'box'];
+      if (!a.who || !a.tried) throw new Error('Phiếu chưa đủ câu trả lời.');
+      sheet_('KhaoSat').appendRow([new Date()].concat(K.map(function (k) { return clean_(a[k] || '', 40); })).concat([clean_(b.comment, 400)]));
+      return {};
+    }
+    case 'surveyStats': {
+      const v = sheet_('KhaoSat').getDataRange().getValues(), K = ['who', 'tried', 'taste', 'pack', 'price', 'easy', 'learn', 'buy', 'box'], c = {};
+      K.forEach(function (k) { c[k] = {}; });
+      for (let i = 1; i < v.length; i++) K.forEach(function (k, j) { const x = String(v[i][j + 1]); if (x) c[k][x] = (c[k][x] || 0) + 1; });
+      return { total: Math.max(0, v.length - 1), counts: c };
+    }
+    case 'reactions': {
+      const v = sheet_('TuongTac').getDataRange().getValues(); let like = 0, share = 0;
+      for (let i = 1; i < v.length; i++) { if (v[i][1] === 'like') like++; else if (v[i][1] === 'share') share++; }
+      return { like: like, share: share };
+    }
+    case 'submit': {
+      auth_(u, b.hash);
+      const f = findUser_(u), id = 'TP' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyMMddHHmmss');
+      sheet_('TacPham').appendRow([new Date(), id, u, clean_(f[2], 60), clean_(f[5], 20), clean_(b.kind, 20), clean_(b.title, 80), clean_(b.content, 2000), 'Chưa']);
+      return { id: id };
+    }
+    case 'works': {
+      // Chỉ trả các bài thầy cô đã ghi "Có" ở cột Duyệt
+      const v = sheet_('TacPham').getDataRange().getValues(), w = [];
+      for (let i = v.length - 1; i >= 1 && w.length < 30; i--) if (String(v[i][8]).trim() === 'Có')
+        w.push({ author: String(v[i][3]).trim().split(/\s+/).pop(), cls: String(v[i][4]), kind: String(v[i][5]), title: String(v[i][6]), content: String(v[i][7]) });
+      return { works: w };
+    }
+  }
+  throw new Error('Yêu cầu không hợp lệ.');
+}
+
+function sheet_(name) {
+  const id = PropertiesService.getScriptProperties().getProperty('SS_ID');
+  if (!id) throw new Error('Chưa chạy hàm setup().');
+  const ss = SpreadsheetApp.openById(id);
+  let sh = ss.getSheetByName(name);
+  if (!sh && SHEETS[name]) { sh = ss.insertSheet(name); sh.getRange(1, 1, 1, SHEETS[name].length).setValues([SHEETS[name]]).setFontWeight('bold').setBackground('#1d5c34').setFontColor('#ffffff'); sh.setFrozenRows(1); }
+  return sh;
+}
+function findUser_(u) {
+  const v = sheet_('TaiKhoan').getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) if (String(v[i][1]).toLowerCase() === u) return v[i];
+  return null;
+}
+function auth_(u, h) {
+  const f = findUser_(u);
+  if (!f || String(f[6]) !== String(h)) throw new Error('Phiên đăng nhập không hợp lệ, hãy đăng nhập lại.');
+}
+function progress_(u) {
+  const v = sheet_('TienDo').getDataRange().getValues(), p = {};
+  for (let i = 1; i < v.length; i++) {
+    if (String(v[i][1]) !== u) continue;
+    const k = String(v[i][2]), o = p[k] || { score: 0, stars: 0, stamped: false };
+    o.score = Math.max(o.score, Number(v[i][5]) || 0);
+    o.stars = Math.max(o.stars, Number(v[i][7]) || 0);
+    o.stamped = o.stamped || v[i][8] === 'Có';
+    p[k] = o;
+  }
+  return p;
+}
+/** Chống chèn công thức vào bảng tính và giới hạn độ dài. */
+function clean_(s, n) {
+  s = String(s == null ? '' : s).slice(0, n || 100);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}

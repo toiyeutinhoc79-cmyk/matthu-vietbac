@@ -1,0 +1,8 @@
+# Cấu hình Netlify: app là website tĩnh, không cần lệnh build
+[build]
+  publish = "."
+  command = ""
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
