@@ -1,6 +1,7 @@
 /**
  * MẬT THƯ VIỆT BẮC – Máy chủ lưu dữ liệu bằng Google Sheets
- * Cách dùng: xem HUONG-DAN.md. Chạy hàm setup() một lần, sau đó Triển khai > Ứng dụng web.
+ * Cách dùng: dán mã này vào script.google.com, bấm Triển khai > Ứng dụng web (Thực thi: Tôi; Truy cập: Bất kỳ ai).
+ * Không cần chạy setup(): bảng tính tự tạo trong thư mục DỰ ÁN KHỞI NGHIỆP ở lần dùng đầu tiên.
  */
 const FOLDER_ID = '136bq4XKU3ka2JvTPsjXdUpvG7nBDuK3M';           // thư mục "DỰ ÁN KHỞI NGHIỆP"
 const FILE_NAME = 'Mật thư Việt Bắc – Dữ liệu ứng dụng';
@@ -17,7 +18,8 @@ const SHEETS = {
 
 /** Chạy MỘT LẦN: tạo bảng tính trong thư mục DỰ ÁN KHỞI NGHIỆP và các trang tính. */
 function setup() {
-  const folder = DriveApp.getFolderById(FOLDER_ID);
+  let folder;
+  try { folder = DriveApp.getFolderById(FOLDER_ID); } catch (e) { folder = DriveApp.getRootFolder(); } // không mở được thư mục thì để ở Drive của tôi
   const found = folder.getFilesByName(FILE_NAME);
   let ss;
   if (found.hasNext()) {
@@ -41,7 +43,15 @@ function setup() {
   Logger.log('Đã tạo bảng tính: ' + ss.getUrl());
 }
 
-function doGet() { return out_({ ok: true, service: 'Mật thư Việt Bắc' }); }
+function doGet() { ensure_(); return out_({ ok: true, service: 'Mật thư Việt Bắc', ready: true }); }
+
+/** Tự tạo bảng tính nếu chưa có (hoặc bảng cũ đã bị xóa). */
+function ensure_() {
+  const id = PropertiesService.getScriptProperties().getProperty('SS_ID');
+  if (id) { try { SpreadsheetApp.openById(id); return id; } catch (e) {} }
+  setup();
+  return PropertiesService.getScriptProperties().getProperty('SS_ID');
+}
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -173,9 +183,7 @@ function handle_(b) {
 }
 
 function sheet_(name) {
-  const id = PropertiesService.getScriptProperties().getProperty('SS_ID');
-  if (!id) throw new Error('Chưa chạy hàm setup().');
-  const ss = SpreadsheetApp.openById(id);
+  const ss = SpreadsheetApp.openById(ensure_());
   let sh = ss.getSheetByName(name);
   if (!sh && SHEETS[name]) { sh = ss.insertSheet(name); sh.getRange(1, 1, 1, SHEETS[name].length).setValues([SHEETS[name]]).setFontWeight('bold').setBackground('#1d5c34').setFontColor('#ffffff'); sh.setFrozenRows(1); }
   return sh;
