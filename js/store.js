@@ -1,7 +1,7 @@
 /* Tài khoản và lưu trữ: Google Sheets (qua Apps Script) hoặc lưu trên máy */
 const CFG=window.MTVB_CONFIG||{};
 const Store=(()=>{
- const remote=/^https:\/\/script\.google(usercontent)?\.com\//.test(CFG.sheetUrl||"");
+ const remote=/^https:\/\/script\.google(usercontent)?\.com\//.test(CFG.sheetUrl||"")&&(()=>{try{return window.top===window}catch(e){return false}})(); // trong khung xem của Claude: lưu trên máy
  const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
  const hash=async(u,p)=>{const s="mtvb|"+u+"|"+p;if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("")}let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return "x"+h.toString(16)};
  const call=async(action,payload)=>{const r=await fetch(CFG.sheetUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action},payload))});const j=await r.json();if(!j.ok)throw new Error(j.error||"Máy chủ báo lỗi");return j};

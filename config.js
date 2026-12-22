@@ -2,7 +2,7 @@
    Sau khi triển khai Apps Script (xem HUONG-DAN.md), dán đường link Web App vào sheetUrl.
    Để trống: ứng dụng lưu tài khoản và tiến độ ngay trên máy (chế độ thử). */
 window.MTVB_CONFIG={
-  sheetUrl:"",
+  sheetUrl:"https://script.google.com/macros/s/AKfycbxabbbqTobGwMcr_5UWJy6G0pw2Ypb1KjTBkbRX7No8fk_jM8M7zOvSK8NtF1_eB5Codw/exec",
   appUrl:"https://matthu-vietbac.vercel.app/", // website chính thức của app (in trên poster, mã QR, nút chia sẻ)
   zalo:"",                         // số Zalo nhận đơn hàng, ví dụ "0912 345 678" (có số thì hiện nút "Nhắn Zalo")
   zaloName:"Vũ Thị Dương Thùy",    // tên tài khoản Zalo hiển thị trên thẻ liên hệ và poster
