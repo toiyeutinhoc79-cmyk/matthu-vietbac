@@ -1255,3 +1255,8 @@ pre.cap{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 "Be Vietnam Pr
 .lit{background:#f3f8f2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.lit .ic{color:#1d5c34}
 .lit b{font-size:1.45rem;font-weight:800;color:#1d5c34;line-height:1.1}.lit span{font-size:.86rem;font-weight:600}.lit small{font-size:.76rem;color:#5b6b60}
 @media(max-width:560px){.lgrid{grid-template-columns:1fr 1fr}.live{padding:14px}}
+/* v15 phản hồi Zalo */
+.rv1 .rvimg{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;margin-bottom:8px;display:block}
+.tag.zt{background:#e0f0ff;color:#0068ff;display:inline-flex;align-items:center;gap:4px}
+.sales1{display:flex;gap:10px;align-items:flex-start;background:#eef7ee;border:1px solid #cfe5d2;border-radius:14px;padding:12px 14px;margin:0 0 14px}.sales1 .ic{color:#1d5c34;flex:none;margin-top:2px}
+.sales1 b{display:block;color:#1d5c34}.sales1 span{font-size:.9rem;color:#2c3b31}
