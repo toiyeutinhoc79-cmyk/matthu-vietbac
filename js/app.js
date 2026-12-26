@@ -178,7 +178,7 @@ const VIEWS=["gioi-thieu","ban-do","phong-hoc","mo-phong","ngu-van","gdcd","cua-
 const roombar=()=>document.querySelectorAll(".roombar").forEach(b=>{const r=b.dataset.r;b.innerHTML=`<div class="rbin">${[["hoc","#phong-hoc","list","Lộ trình 3 môn"],["lab","#mo-phong","flask","Mô phỏng"],["van","#ngu-van","book","Ngữ văn"],["cd","#gdcd","shield","GDCD"]].map(x=>`<a href="${x[1]}" class="${x[0]} ${x[0]===r?"on":""}">${ic(x[2],18)}<span>${x[3]}</span></a>`).join("")}</div>`});
 roombar();
 let prevV="";
-const route=()=>{let h=(location.hash||"#gioi-thieu").slice(1);
+const route=()=>{let h=(location.hash||"#gioi-thieu").slice(1);if(h==="danh-gia"){history.replaceState(null,"","#cua-hang");h="cua-hang";setTimeout(()=>{const r=document.getElementById("revIn");if(r)r.scrollIntoView({behavior:"smooth",block:"start"})},700)}
  const v=h.startsWith("bai-")?"phong-hoc":h.startsWith("tram-")?"tram":h.startsWith("sim-")?"mo-phong":h.startsWith("van-")?"ngu-van":h.startsWith("cd-")?"gdcd":(VIEWS.includes(h)?h:"gioi-thieu");
  if(v!=="mo-phong")Lab.leave();if(v!=="ngu-van"&&v!=="gdcd")Rooms.leave();if(v!=="tram"){Games.stop();tok++}
  Modal.close();Cart.close();
@@ -193,7 +193,7 @@ window.addEventListener("hashchange",route);
 const u0=Store.user();if(u0)loadSt(userKey(u0));
 document.querySelectorAll("[data-school]").forEach(e=>e.textContent=CFG.school||"Trường THCS Vạn Xuân");
 document.addEventListener("click",e=>{const a=e.target.closest("[data-jump]");if(!a)return;e.preventDefault();const go=()=>{const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth"})};if(location.hash!==a.getAttribute("href")){location.hash=a.getAttribute("href");setTimeout(go,120)}else go()});
-header();Cart.badge();route();Live.visit();
+const h0=location.hash;header();Cart.badge();route();Live.visit();
 let seen=false;try{seen=localStorage.getItem("mtvb_guest_ok")==="1"}catch(e){}
-if(!u0&&!seen&&!/^#(sim-|khao-sat|quan-tri)/.test(location.hash))setTimeout(()=>auth("reg"),700);
+if(!u0&&!seen&&!/^#(sim-|khao-sat|quan-tri|danh-gia)/.test(h0))setTimeout(()=>auth("reg"),700);
 }
