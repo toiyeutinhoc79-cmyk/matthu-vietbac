@@ -36,7 +36,7 @@ const auth=(tab="reg")=>{const local=Store.mode()==="local";
   <div class="two tight"><div><label for="rUser">Tên đăng nhập</label><input id="rUser" required autocapitalize="none" placeholder="an.nguyen8a"></div><div><label for="rPw">Mật khẩu</label><input id="rPw" type="password" required minlength="6" placeholder="ít nhất 6 kí tự"></div></div>
   <p class="note">Tên đăng nhập viết không dấu: chữ, số, dấu chấm. Ứng dụng chỉ lưu họ tên, trường, lớp; không hỏi số điện thoại hay email của học sinh.</p>
   <p class="err" id="rErr"></p><button class="btn big" style="width:100%">${ic("check",20)} Tạo tài khoản</button></form>
- <form id="fLog" class="${tab==="login"?"":"hide"}"><label for="lUser">Tên đăng nhập</label><input id="lUser" required autocapitalize="none"><label for="lPw">Mật khẩu</label><input id="lPw" type="password" required><p class="err" id="lErr"></p><button class="btn big" style="width:100%">${ic("arrow",20)} Đăng nhập</button></form>
+ <form id="fLog" class="${tab==="login"?"":"hide"}"><label for="lUser">Tên đăng nhập</label><input id="lUser" required autocapitalize="none"><label for="lPw">Mật khẩu</label><input id="lPw" type="password" required><p class="err" id="lErr"></p><button class="btn big" style="width:100%">${ic("arrow",20)} Đăng nhập</button><p class="note" style="text-align:center;margin-top:8px">Giáo viên phụ trách: <a href="#quan-tri">đăng nhập trang Quản trị</a></p></form>
  <div class="aguest"><button class="linkbtn" id="aGuest">Chơi thử không cần tài khoản</button></div>
  <p class="amode ${local?"":"ok"}">${ic(local?"shield":"cloud",16)} ${local?"Chế độ thử: tài khoản được lưu trên máy này. Khi nhóm kết nối Google Sheets, dữ liệu sẽ lưu vào bảng tính trong thư mục “DỰ ÁN KHỞI NGHIỆP”.":"Đã kết nối Google Sheets: tài khoản và tiến độ được lưu vào bảng tính của nhóm dự án."}</p></div>`,"wide");
  document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{FX.play("click");document.querySelectorAll("[data-a]").forEach(x=>x.classList.toggle("on",x===b));$("#fReg").classList.toggle("hide",b.dataset.a!=="reg");$("#fLog").classList.toggle("hide",b.dataset.a!=="login")});
@@ -48,6 +48,7 @@ const auth=(tab="reg")=>{const local=Store.mode()==="local";
    Modal.close();enterUser(r.user,null,true);FX.play("win");FX.confetti(90);FX.say(`Chào ${r.user.name.split(" ").slice(-1)[0]}! Tài khoản đã sẵn sàng.`,"happy")}
   catch(err){$("#rErr").textContent=err.message;FX.play("no")}busy(e.target,false)};
  $("#fLog").onsubmit=async e=>{e.preventDefault();busy(e.target,true);$("#lErr").textContent="";
+  if(/^\s*admin\s*$/i.test($("#lUser").value)){try{await Admin.signIn($("#lUser").value.trim(),$("#lPw").value);Modal.close();FX.play("ok");if(location.hash==="#quan-tri")route();else location.hash="quan-tri"}catch(err){$("#lErr").textContent=err.message;FX.play("no")}busy(e.target,false);return}
   try{const r=await Store.login($("#lUser").value,$("#lPw").value);Modal.close();enterUser(r.user,r.progress,false);FX.play("ok");FX.say(`Mừng ${r.user.name.split(" ").slice(-1)[0]} quay lại!`,"happy")}
   catch(err){$("#lErr").textContent=err.message;FX.play("no")}busy(e.target,false)}};
 const logout=()=>{Store.logout();loadSt("mtvb_guest");header();Cart.badge();toast("Đã đăng xuất");location.hash="gioi-thieu";route()};

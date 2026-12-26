@@ -48,7 +48,9 @@ const Admin=(()=>{
    load(true)}catch(err){toast(err.message);FX.play("no")}};
  const load=async(quiet)=>{if(!quiet)root.innerHTML=`<div class="band"><div class="wrap"><p class="note" style="text-align:center;padding:60px 0">Đang tải số liệu từ Google Sheets…</p></div></div>`;
   try{data=await req("adminData");draw()}catch(err){if(/mật khẩu|khóa|Chưa đặt/i.test(err.message)){sessionStorage.removeItem(KEY);cred=null;login(err.message)}else{if(data)draw();toast("Chưa tải được: "+err.message)}}};
+ /* Đăng nhập từ ô đăng nhập chung của app (tên Admin) */
+ const signIn=async(u,p)=>{cred={u,p};try{await req("adminLogin");sessionStorage.setItem(KEY,JSON.stringify(cred))}catch(err){cred=null;throw err}};
  const show=el=>{root=el;if(cred&&Store.mode()==="sheet")load();else login()};
- return{show};
+ return{show,signIn};
 })();
 window.Admin=Admin;
