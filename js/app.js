@@ -173,7 +173,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("a[data-close]");
 const TIPS=["Vào Phòng học để làm thơ lục bát và thử kinh doanh Trà Mật thư!","Mẹo: giải mật thư bằng bảng A=1, B=2 … Z=26.","Đạt 2 sao ở mỗi trạm để nhận con dấu.","Đủ 4 dấu được giảm 10% khi mua trà!","Mua trà xong, quét mã VietQR là chuyển khoản được ngay.","Nước pha chè ngon nhất khoảng 80 – 85 °C."];
 $("#mascot").onclick=()=>{FX.play("click");FX.say(FX.pick(TIPS),"think")};
 
-const VIEWS=["gioi-thieu","ban-do","phong-hoc","mo-phong","ngu-van","gdcd","cua-hang","lan-toa","khao-sat","ho-chieu","du-an"];
+const VIEWS=["gioi-thieu","ban-do","phong-hoc","mo-phong","ngu-van","gdcd","cua-hang","lan-toa","khao-sat","quan-tri","ho-chieu","du-an"];
 const roombar=()=>document.querySelectorAll(".roombar").forEach(b=>{const r=b.dataset.r;b.innerHTML=`<div class="rbin">${[["hoc","#phong-hoc","list","Lộ trình 3 môn"],["lab","#mo-phong","flask","Mô phỏng"],["van","#ngu-van","book","Ngữ văn"],["cd","#gdcd","shield","GDCD"]].map(x=>`<a href="${x[1]}" class="${x[0]} ${x[0]===r?"on":""}">${ic(x[2],18)}<span>${x[3]}</span></a>`).join("")}</div>`});
 roombar();
 let prevV="";
@@ -184,7 +184,7 @@ const route=()=>{let h=(location.hash||"#gioi-thieu").slice(1);
  document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));
  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="tram"?"ban-do":(v==="ngu-van"||v==="gdcd"||v==="mo-phong")?"phong-hoc":v==="lan-toa"?"cua-hang":v)));
  if(v==="gioi-thieu")renderLanding();if(v==="ban-do"){renderHome();drawMap()}if(v==="tram")renderTram(h.slice(5));if(v==="cua-hang")renderShop();if(v==="ho-chieu")renderPass();
- if(v==="khao-sat"){Survey.show($("#surIn"));App.reveal()}if(v==="lan-toa"){Promo.show(window._pgTo);window._pgTo=null;App.reveal()}if(v==="phong-hoc")Hoc.show(h.startsWith("bai-")?h.slice(4):null);if(v==="mo-phong")Lab.show(h.startsWith("sim-")?h.slice(4):null);if(v==="ngu-van")Rooms.show("van",h.startsWith("van-")?h.slice(4):null);if(v==="gdcd")Rooms.show("cd",h.startsWith("cd-")?h.slice(3):null);
+ if(v==="quan-tri"){Admin.show($("#admIn"));App.reveal()}if(v==="khao-sat"){Survey.show($("#surIn"));App.reveal()}if(v==="lan-toa"){Promo.show(window._pgTo);window._pgTo=null;App.reveal()}if(v==="phong-hoc")Hoc.show(h.startsWith("bai-")?h.slice(4):null);if(v==="mo-phong")Lab.show(h.startsWith("sim-")?h.slice(4):null);if(v==="ngu-van")Rooms.show("van",h.startsWith("van-")?h.slice(4):null);if(v==="gdcd")Rooms.show("cd",h.startsWith("cd-")?h.slice(3):null);
  if((v!==prevV||v==="tram"||v==="phong-hoc"))window.scrollTo(0,0);prevV=v};
 window.addEventListener("hashchange",route);
 
@@ -194,5 +194,5 @@ document.querySelectorAll("[data-school]").forEach(e=>e.textContent=CFG.school||
 document.addEventListener("click",e=>{const a=e.target.closest("[data-jump]");if(!a)return;e.preventDefault();const go=()=>{const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth"})};if(location.hash!==a.getAttribute("href")){location.hash=a.getAttribute("href");setTimeout(go,120)}else go()});
 header();Cart.badge();route();
 let seen=false;try{seen=localStorage.getItem("mtvb_guest_ok")==="1"}catch(e){}
-if(!u0&&!seen&&!/^#(sim-|khao-sat)/.test(location.hash))setTimeout(()=>auth("reg"),700);
+if(!u0&&!seen&&!/^#(sim-|khao-sat|quan-tri)/.test(location.hash))setTimeout(()=>auth("reg"),700);
 }

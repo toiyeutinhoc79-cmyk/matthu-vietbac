@@ -5,6 +5,11 @@
  */
 const FOLDER_ID = '136bq4XKU3ka2JvTPsjXdUpvG7nBDuK3M';           // thư mục "DỰ ÁN KHỞI NGHIỆP"
 const FILE_NAME = 'Mật thư Việt Bắc – Dữ liệu ứng dụng';
+/* TRANG QUẢN TRỊ (#quan-tri trên website)
+   Cô điền mật khẩu vào ADMIN_PASS NGAY TRONG trình soạn thảo Apps Script.
+   KHÔNG điền mật khẩu vào bản Code.gs trên GitHub: kho GitHub công khai, ai cũng đọc được. */
+const ADMIN_USER = 'admin';   // tên đăng nhập (không phân biệt chữ hoa, chữ thường)
+const ADMIN_PASS = '';        // ← điền mật khẩu quản trị ở đây, trong Apps Script
 const SHEETS = {
   TaiKhoan: ['Thời gian', 'Tên đăng nhập', 'Họ tên', 'Vai trò', 'Trường', 'Lớp', 'Mã băm mật khẩu'],
   TienDo:   ['Thời gian', 'Tên đăng nhập', 'Mã trạm', 'Tên trạm', 'Trò chơi', 'Điểm', 'Điểm tối đa', 'Số sao', 'Đã nhận dấu'],
@@ -68,6 +73,7 @@ function doPost(e) {
 
 function handle_(b) {
   const u = String(b.username || '').trim().toLowerCase();
+  if (String(b.action).indexOf('admin') === 0) return admin_(b);
   switch (b.action) {
     case 'register': {
       if (!/^[a-z0-9_.]{3,30}$/.test(u)) throw new Error('Tên đăng nhập không hợp lệ.');
@@ -180,6 +186,50 @@ function handle_(b) {
     }
   }
   throw new Error('Yêu cầu không hợp lệ.');
+}
+
+/* ---------- Quản trị ---------- */
+function adminAuth_(b) {
+  if (!ADMIN_PASS) throw new Error('Chưa đặt mật khẩu quản trị: mở Apps Script, điền ADMIN_PASS rồi triển khai phiên bản mới.');
+  const cache = CacheService.getScriptCache(), fails = Number(cache.get('adm_fail') || 0);
+  if (fails >= 5) throw new Error('Nhập sai quá 5 lần. Trang quản trị tạm khóa 10 phút.');
+  if (String(b.adminUser || '').trim().toLowerCase() !== ADMIN_USER || String(b.adminPass || '') !== ADMIN_PASS) {
+    cache.put('adm_fail', String(fails + 1), 600);
+    throw new Error('Sai tên đăng nhập hoặc mật khẩu quản trị.');
+  }
+  cache.remove('adm_fail');
+}
+function rows_(name) { return sheet_(name).getDataRange().getValues().slice(1); }
+function admin_(b) {
+  adminAuth_(b);
+  if (b.action === 'adminLogin') return {};
+  if (b.action === 'adminSet') {
+    // Đổi trạng thái đơn hàng, duyệt đánh giá, duyệt bài học sinh
+    const T = { DonHang: { col: 14, ok: ['Mới', 'Chờ xác nhận chuyển khoản', 'Đã nhận tiền', 'Đang giao', 'Đã giao', 'Đã hủy'] },
+                DanhGia: { col: 7, ok: ['Có', 'Chưa', 'Không'] }, TacPham: { col: 9, ok: ['Có', 'Chưa', 'Không'] } }[b.sheet];
+    if (!T || T.ok.indexOf(b.value) < 0) throw new Error('Thao tác không hợp lệ.');
+    const sh = sheet_(b.sheet), v = sh.getDataRange().getValues();
+    for (let i = 1; i < v.length; i++) if (String(v[i][1]) === String(b.id)) { sh.getRange(i + 1, T.col).setValue(b.value); return { saved: true }; }
+    throw new Error('Không tìm thấy mã ' + b.id + '.');
+  }
+  if (b.action !== 'adminData') throw new Error('Yêu cầu không hợp lệ.');
+  const acc = rows_('TaiKhoan'), od = rows_('DonHang'), dg = rows_('DanhGia'), tp = rows_('TacPham'), td = rows_('TienDo'), tt = rows_('TuongTac');
+  const roles = {}; acc.forEach(function (r) { roles[r[3]] = (roles[r[3]] || 0) + 1; });
+  const paid = ['Đã nhận tiền', 'Đang giao', 'Đã giao'];
+  let revenue = 0, pending = 0; od.forEach(function (r) { if (paid.indexOf(String(r[13])) >= 0) revenue += Number(r[11]) || 0; if (String(r[13]) === 'Mới' || String(r[13]) === 'Chờ xác nhận chuyển khoản') pending++; });
+  const last = function (a, n, f) { return a.slice(-n).reverse().map(f); };
+  return {
+    sheetUrl: SpreadsheetApp.openById(ensure_()).getUrl(),
+    stats: { accounts: acc.length, roles: roles, orders: od.length, pending: pending, revenue: revenue, plays: td.length,
+      stamps: td.filter(function (r) { return r[8] === 'Có'; }).length, surveys: rows_('KhaoSat').length,
+      reviewsWait: dg.filter(function (r) { return String(r[6]).trim() !== 'Có' && String(r[6]).trim() !== 'Không'; }).length,
+      worksWait: tp.filter(function (r) { return String(r[8]).trim() !== 'Có' && String(r[8]).trim() !== 'Không'; }).length,
+      likes: tt.filter(function (r) { return r[1] === 'like'; }).length, shares: tt.filter(function (r) { return r[1] === 'share'; }).length },
+    orders: last(od, 80, function (r) { return { at: r[0], id: r[1], user: r[2], name: r[3], phone: String(r[4]), way: r[5], address: r[6], items: r[7], total: Number(r[11]) || 0, note: r[12], status: String(r[13]) }; }),
+    reviews: last(dg, 80, function (r) { return { at: r[0], id: r[1], name: r[2], about: r[3], stars: Number(r[4]) || 0, content: r[5], ok: String(r[6]).trim() }; }),
+    works: last(tp, 60, function (r) { return { at: r[0], id: r[1], author: r[3], cls: r[4], kind: r[5], title: r[6], content: String(r[7]).slice(0, 600), ok: String(r[8]).trim() }; }),
+    accounts: last(acc, 60, function (r) { return { at: r[0], user: r[1], name: r[2], role: r[3], school: r[4], cls: r[5] }; })
+  };
 }
 
 function sheet_(name) {

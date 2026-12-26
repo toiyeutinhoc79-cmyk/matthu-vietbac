@@ -34,6 +34,7 @@ const Store=(()=>{
   async survey(o){if(remote)return call("survey",{answers:JSON.stringify(o.answers),comment:o.comment});const a=ls.get("mtvb_survey",[]);a.unshift(Object.assign({at:new Date().toISOString()},o));ls.set("mtvb_survey",a);return 1},
   mySurveys(){return ls.get("mtvb_survey",[])},
   async surveyStats(){if(!remote)return null;return call("surveyStats",{})},
+  async admin(action,o){if(!remote)throw new Error("Trang quản trị chỉ dùng trên website đã kết nối Google Sheets.");return call(action,o)},
   async works(){if(!remote)return null;return(await call("works",{})).works},
   async order(o){if(remote){const j=await call("order",Object.assign({username:user?user.username:""},o));return j.orderId}const a=ls.get("mtvb_orders",[]);const id="MT"+Date.now().toString().slice(-6);a.push(Object.assign({id,at:new Date().toISOString(),username:user?user.username:""},o));ls.set("mtvb_orders",a);return id}
  };
