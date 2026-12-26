@@ -18,6 +18,7 @@ const SHEETS = {
   BinhChon: ['Thời gian', 'Tên đăng nhập', 'Chủ đề', 'Lựa chọn', 'Lí do'],
   DanhGia:  ['Thời gian', 'Mã', 'Tên hiển thị', 'Đánh giá về', 'Số sao', 'Nội dung', 'Duyệt'],
   TuongTac: ['Thời gian', 'Loại', 'Mã máy'],
+  TruyCap:  ['Thời gian', 'Ngày', 'Mã máy'],
   KhaoSat:  ['Thời gian', 'Đối tượng', 'Đã dùng thử', 'Hương vị trà', 'Bao bì', 'Giá', 'App dễ dùng', 'Biết thêm di tích', 'Mua, giới thiệu', 'Mẫu hộp thích', 'Góp ý']
 };
 
@@ -166,6 +167,28 @@ function handle_(b) {
       for (let i = 1; i < v.length; i++) K.forEach(function (k, j) { const x = String(v[i][j + 1]); if (x) c[k][x] = (c[k][x] || 0) + 1; });
       return { total: Math.max(0, v.length - 1), counts: c };
     }
+    case 'visit': {
+      // Lượt truy cập thật: mỗi máy ghi tối đa 1 dòng mỗi ngày (trình duyệt tự giới hạn), không lưu thông tin cá nhân
+      const dev = clean_(b.device, 20); if (!dev) return {};
+      sheet_('TruyCap').appendRow([new Date(), Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'), dev]);
+      CacheService.getScriptCache().remove('pub');
+      return {};
+    }
+    case 'publicStats': {
+      // Số liệu công khai, chỉ là các con số đếm từ bảng tính, không có tên hay số điện thoại
+      const c = CacheService.getScriptCache(), hit = c.get('pub'); if (hit) return JSON.parse(hit);
+      const tc = rows_('TruyCap'), td = rows_('TienDo'), od = rows_('DonHang'), dg = rows_('DanhGia'), tt = rows_('TuongTac');
+      const dv = {}; tc.forEach(function (r) { dv[String(r[2])] = 1; });
+      const today = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
+      const first = tc.length ? tc[0][0] : null;
+      const o = { visits: tc.length, visitors: Object.keys(dv).length, today: tc.filter(function (r) { return String(r[1]) === today; }).length,
+        since: first, accounts: rows_('TaiKhoan').length, plays: td.length, stamps: td.filter(function (r) { return r[8] === 'Có'; }).length,
+        orders: od.filter(function (r) { return String(r[13]) !== 'Đã hủy'; }).length, delivered: od.filter(function (r) { return String(r[13]) === 'Đã giao'; }).length,
+        reviews: dg.filter(function (r) { return String(r[6]).trim() === 'Có'; }).length, surveys: rows_('KhaoSat').length,
+        likes: tt.filter(function (r) { return r[1] === 'like'; }).length, shares: tt.filter(function (r) { return r[1] === 'share'; }).length };
+      c.put('pub', JSON.stringify(o), 300);
+      return o;
+    }
     case 'reactions': {
       const v = sheet_('TuongTac').getDataRange().getValues(); let like = 0, share = 0;
       for (let i = 1; i < v.length; i++) { if (v[i][1] === 'like') like++; else if (v[i][1] === 'share') share++; }
@@ -213,6 +236,7 @@ function admin_(b) {
     throw new Error('Không tìm thấy mã ' + b.id + '.');
   }
   if (b.action !== 'adminData') throw new Error('Yêu cầu không hợp lệ.');
+  const tc = rows_('TruyCap'), dvs = {}; tc.forEach(function (r) { dvs[String(r[2])] = 1; });
   const acc = rows_('TaiKhoan'), od = rows_('DonHang'), dg = rows_('DanhGia'), tp = rows_('TacPham'), td = rows_('TienDo'), tt = rows_('TuongTac');
   const roles = {}; acc.forEach(function (r) { roles[r[3]] = (roles[r[3]] || 0) + 1; });
   const paid = ['Đã nhận tiền', 'Đang giao', 'Đã giao'];
@@ -220,7 +244,7 @@ function admin_(b) {
   const last = function (a, n, f) { return a.slice(-n).reverse().map(f); };
   return {
     sheetUrl: SpreadsheetApp.openById(ensure_()).getUrl(),
-    stats: { accounts: acc.length, roles: roles, orders: od.length, pending: pending, revenue: revenue, plays: td.length,
+    stats: { visits: tc.length, visitors: Object.keys(dvs).length, accounts: acc.length, roles: roles, orders: od.length, pending: pending, revenue: revenue, plays: td.length,
       stamps: td.filter(function (r) { return r[8] === 'Có'; }).length, surveys: rows_('KhaoSat').length,
       reviewsWait: dg.filter(function (r) { return String(r[6]).trim() !== 'Có' && String(r[6]).trim() !== 'Không'; }).length,
       worksWait: tp.filter(function (r) { return String(r[8]).trim() !== 'Có' && String(r[8]).trim() !== 'Không'; }).length,

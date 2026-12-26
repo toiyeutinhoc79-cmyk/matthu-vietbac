@@ -30,6 +30,8 @@ const Store=(()=>{
   async reviews(){if(!remote)return null;return(await call("reviews",{})).reviews},
   myReviews(){return ls.get("mtvb_reviews",[])},
   async react(kind,device){if(!remote)return null;return call("react",{kind,device})},
+  async visit(device){if(!remote)return null;return call("visit",{device})},
+  async publicStats(){if(!remote)return null;return call("publicStats",{})},
   async reactions(){if(!remote)return null;return call("reactions",{})},
   async survey(o){if(remote)return call("survey",{answers:JSON.stringify(o.answers),comment:o.comment});const a=ls.get("mtvb_survey",[]);a.unshift(Object.assign({at:new Date().toISOString()},o));ls.set("mtvb_survey",a);return 1},
   mySurveys(){return ls.get("mtvb_survey",[])},

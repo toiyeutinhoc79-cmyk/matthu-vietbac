@@ -130,7 +130,7 @@ const renderPass=()=>{const n=count(),u=Store.user(),L=level(st.xp||0),tot=S.red
 /* ---------- Trang giới thiệu ---------- */
 const countUp=el=>{const to=+el.dataset.to,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1100);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
 let landDone=false;
-const renderLanding=()=>{
+const renderLanding=()=>{Live.render($("#live"));
  $("#ctaGo").innerHTML=`${ic("play",20)} ${count()?"Tiếp tục hành trình":"Bắt đầu hành trình"}`;$("#ctaShop").innerHTML=`${ic("bag",20)} Xem Trà Mật thư`;
  if(window.Social)Social.landing($("#engage"));
  if(landDone){App.reveal();return}landDone=true;
@@ -193,7 +193,7 @@ window.addEventListener("hashchange",route);
 const u0=Store.user();if(u0)loadSt(userKey(u0));
 document.querySelectorAll("[data-school]").forEach(e=>e.textContent=CFG.school||"Trường THCS Vạn Xuân");
 document.addEventListener("click",e=>{const a=e.target.closest("[data-jump]");if(!a)return;e.preventDefault();const go=()=>{const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth"})};if(location.hash!==a.getAttribute("href")){location.hash=a.getAttribute("href");setTimeout(go,120)}else go()});
-header();Cart.badge();route();
+header();Cart.badge();route();Live.visit();
 let seen=false;try{seen=localStorage.getItem("mtvb_guest_ok")==="1"}catch(e){}
 if(!u0&&!seen&&!/^#(sim-|khao-sat|quan-tri)/.test(location.hash))setTimeout(()=>auth("reg"),700);
 }
