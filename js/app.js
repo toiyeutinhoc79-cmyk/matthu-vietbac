@@ -42,7 +42,7 @@ const auth=(tab="reg")=>{const local=Store.mode()==="local";
  document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{FX.play("click");document.querySelectorAll("[data-a]").forEach(x=>x.classList.toggle("on",x===b));$("#fReg").classList.toggle("hide",b.dataset.a!=="reg");$("#fLog").classList.toggle("hide",b.dataset.a!=="login")});
  document.querySelectorAll("[name=role]").forEach(r=>r.onchange=()=>{$("#rSch").style.display=r.value==="kh"?"none":"";FX.play("click")});
  $("#aGuest").onclick=()=>{try{localStorage.setItem("mtvb_guest_ok","1")}catch(e){}Modal.close();FX.say("Chào bạn! Mình là Búp Chè, cùng đi hành trình nhé!","happy")};
- const busy=(f,on)=>{const b=f.querySelector(".btn");b.disabled=on;b.classList.toggle("wait",on)};
+ const busy=(f,on)=>{const b=f.querySelector(".btn");b.disabled=on;b.classList.toggle("wait",on);let n=f.querySelector(".bnote");if(!n){n=document.createElement("p");n.className="note bnote";b.after(n)}n.textContent=on&&Store.mode()==="sheet"?"Đang lưu vào Google Sheets, vui lòng chờ vài giây…":""};
  $("#fReg").onsubmit=async e=>{e.preventDefault();busy(e.target,true);$("#rErr").textContent="";
   try{const r=await Store.register({username:$("#rUser").value,password:$("#rPw").value,name:$("#rName").value,role:ROLE[document.querySelector("[name=role]:checked").value],school:$("#rSchool").value,cls:$("#rCls").value});
    Modal.close();enterUser(r.user,null,true);FX.play("win");FX.confetti(90);FX.say(`Chào ${r.user.name.split(" ").slice(-1)[0]}! Tài khoản đã sẵn sàng.`,"happy")}

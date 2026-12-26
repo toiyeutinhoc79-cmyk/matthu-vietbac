@@ -1225,3 +1225,6 @@ pre.cap{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 "Be Vietnam Pr
 @media(max-width:640px){.tm2r{grid-template-columns:1fr}.tr2:last-child:nth-child(odd){grid-column:auto}.zc2h:after,.tm2h:after{display:none}.tchip{display:flex;border-radius:14px}.tm2p{aspect-ratio:2/1}}
 /* ảnh nhóm thật: hiện trọn ảnh, bấm để phóng to */
 .tm2b.hasph{grid-template-columns:1fr}.tm2b.hasph .tm2p{aspect-ratio:3/2;cursor:zoom-in;box-shadow:0 14px 30px -18px #0007}
+.tm2b.hasph .tm2p{aspect-ratio:auto}.tm2b.hasph .tm2p img{height:auto;display:block}
+/* chừa chỗ cho linh vật Búp Chè ở góc phải, không che đường link */
+.labfoot{padding-right:84px}
