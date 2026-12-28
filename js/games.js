@@ -9,7 +9,7 @@ const GAME={
  denduom:{type:"tf",name:"Đúng hay sai nhanh tay",icon:"check",how:"45 giây cho 8 nhận định. Chạm Đúng hoặc Sai thật nhanh!",
   qs:[["Đền Đuổm thờ phò mã Dương Tự Minh.",1],["Dương Tự Minh là danh tướng thời nhà Trần.",0],["Đền Đuổm nằm dưới chân dãy núi Điểm Sơn.",1],["Dương Tự Minh được vua nhà Lý gả công chúa.",1],["Khắc tên lên tường di tích là cách lưu giữ kỉ niệm đẹp.",0],["Bảo vệ di tích là trách nhiệm của mọi người dân, kể cả học sinh.",1],["Đền Đuổm mới được xây dựng sau năm 2000.",0],["Đền Đuổm thờ Dương Tự Minh cùng hai công chúa Diên Bình và Thiều Dung.",1]]},
  khuonmanh:{type:"memory",name:"Lật thẻ ghép cặp",icon:"cards",how:"Lật 2 thẻ một lượt, tìm 6 cặp kiến thức khớp nhau với ít lượt nhất.",
-  pairs:[["1941","Thành lập Trung đội Cứu quốc quân II"],["Khuôn Mánh","Xã Tràng Xá, Võ Nhai"],["Võ Nhai","Núi đá vôi, nhiều hang động"],["ATK","An toàn khu"],["1946 – 1954","Trung ương làm việc tại ATK Định Hóa"],["544","Lý Bí lập nước Vạn Xuân"]]},
+  pairs:[["1941","Thành lập Trung đội Cứu quốc quân II"],["Khuôn Mánh","Xã Tràng Xá, Thái Nguyên"],["Võ Nhai","Núi đá vôi, nhiều hang động"],["ATK","An toàn khu"],["1946 – 1954","Trung ương làm việc tại ATK Định Hóa"],["544","Lý Bí lập nước Vạn Xuân"]]},
  chuahang:{type:"words",name:"Xếp chữ thành câu",icon:"type",how:"Chạm các thẻ chữ theo đúng thứ tự để ghép lại câu văn, câu thơ.",
   qs:[["Câu ca ngợi cảnh chùa Hang trong văn bia","Cỏ cây chen lá, đá chen hoa"],["Câu thơ mở đầu bài “Cảnh khuya” (Hồ Chí Minh)","Tiếng suối trong như tiếng hát xa"],["Tục ngữ về lòng biết ơn","Uống nước nhớ nguồn"]]},
  baotang:{type:"sort",name:"Phân loại di sản",icon:"grid",how:"Chọn từng thẻ rồi chạm vào giỏ đúng: di sản vật thể hay phi vật thể?",
