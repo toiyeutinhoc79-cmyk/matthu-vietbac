@@ -13,7 +13,8 @@ const ADMIN_PASS = '';        // ← điền mật khẩu quản trị ở đây
 const SHEETS = {
   TaiKhoan: ['Thời gian', 'Tên đăng nhập', 'Họ tên', 'Vai trò', 'Trường', 'Lớp', 'Mã băm mật khẩu'],
   TienDo:   ['Thời gian', 'Tên đăng nhập', 'Mã trạm', 'Tên trạm', 'Trò chơi', 'Điểm', 'Điểm tối đa', 'Số sao', 'Đã nhận dấu'],
-  DonHang:  ['Thời gian', 'Mã đơn', 'Tên đăng nhập', 'Khách hàng', 'Số điện thoại', 'Cách nhận', 'Địa chỉ', 'Sản phẩm', 'Tạm tính', 'Giảm giá', 'Phí giao', 'Thanh toán', 'Ghi chú', 'Trạng thái'],
+  DonHang:  ['Thời gian', 'Mã đơn', 'Tên đăng nhập', 'Khách hàng', 'Số điện thoại', 'Cách nhận', 'Địa chỉ', 'Sản phẩm', 'Tạm tính', 'Giảm giá', 'Phí giao', 'Thanh toán', 'Ghi chú', 'Trạng thái', 'Đã nhận (đ)', 'Ngày nhận tiền', 'Hình thức nhận'],
+  ThuChi:   ['Thời gian', 'Mã', 'Ngày', 'Loại', 'Khoản mục', 'Nội dung', 'Số tiền (đ)', 'Hình thức', 'Mã đơn'],
   TacPham:  ['Thời gian', 'Mã', 'Tên đăng nhập', 'Tác giả', 'Lớp', 'Loại', 'Tiêu đề', 'Nội dung', 'Duyệt'],
   BinhChon: ['Thời gian', 'Tên đăng nhập', 'Chủ đề', 'Lựa chọn', 'Lí do'],
   DanhGia:  ['Thời gian', 'Mã', 'Tên hiển thị', 'Đánh giá về', 'Số sao', 'Nội dung', 'Duyệt'],
@@ -232,28 +233,100 @@ function admin_(b) {
                 DanhGia: { col: 7, ok: ['Có', 'Chưa', 'Không'] }, TacPham: { col: 9, ok: ['Có', 'Chưa', 'Không'] } }[b.sheet];
     if (!T || T.ok.indexOf(b.value) < 0) throw new Error('Thao tác không hợp lệ.');
     const sh = sheet_(b.sheet), v = sh.getDataRange().getValues();
-    for (let i = 1; i < v.length; i++) if (String(v[i][1]) === String(b.id)) { sh.getRange(i + 1, T.col).setValue(b.value); return { saved: true }; }
+    for (let i = 1; i < v.length; i++) if (String(v[i][1]) === String(b.id)) {
+      sh.getRange(i + 1, T.col).setValue(b.value);
+      if (b.sheet === 'DonHang') {
+        // Chuyển sang "Đã nhận tiền / Đang giao / Đã giao" mà chưa ghi tiền: tự ghi đủ số tiền của đơn. Hủy đơn: xóa khoản thu.
+        head_('DonHang');
+        const r = sh.getRange(i + 1, 1, 1, 17).getValues()[0];
+        if (b.value === 'Đã hủy') { sh.getRange(i + 1, 15, 1, 3).setValues([['', '', '']]); cashOrder_(r, 0); }
+        else if (PAID.indexOf(b.value) >= 0 && !Number(r[14])) {
+          const amt = Number(r[11]) || 0, way = String(v[i][13]) === 'Chờ xác nhận chuyển khoản' ? 'Chuyển khoản' : 'Tiền mặt', day = day_();
+          if (amt) { sh.getRange(i + 1, 15, 1, 3).setValues([[amt, day, way]]); cashOrder_(r, amt, way, day); }
+        }
+      }
+      return { saved: true };
+    }
     throw new Error('Không tìm thấy mã ' + b.id + '.');
+  }
+  if (b.action === 'adminPay') {
+    // Cập nhật khoản tiền đã nhận của một đơn hàng (số tiền, hình thức, ngày nhận)
+    const amt = money_(b.amount), sh = head_('DonHang'), v = sh.getDataRange().getValues();
+    for (let i = 1; i < v.length; i++) if (String(v[i][1]) === String(b.id)) {
+      const way = METHODS.indexOf(b.method) >= 0 ? b.method : 'Chuyển khoản', day = day_(b.date);
+      sh.getRange(i + 1, 15, 1, 3).setValues([[amt || '', amt ? day : '', amt ? way : '']]);
+      if (amt && (String(v[i][13]) === 'Mới' || String(v[i][13]) === 'Chờ xác nhận chuyển khoản')) sh.getRange(i + 1, 14).setValue('Đã nhận tiền');
+      cashOrder_(v[i], amt, way, day);
+      return { saved: true };
+    }
+    throw new Error('Không tìm thấy mã ' + b.id + '.');
+  }
+  if (b.action === 'adminCash') {
+    // Ghi một khoản thu hoặc chi khác (mua chè, bao bì, in tem, vận chuyển…)
+    const amt = money_(b.amount);
+    if (!amt) throw new Error('Số tiền phải lớn hơn 0.');
+    const kind = b.kind === 'Chi' ? 'Chi' : 'Thu', id = 'TC' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyMMddHHmmss') + Math.floor(Math.random() * 90 + 10);
+    head_('ThuChi').appendRow([new Date(), id, day_(b.date), kind, clean_(b.cat || 'Khác', 40), clean_(b.content, 200), amt, METHODS.indexOf(b.method) >= 0 ? b.method : 'Tiền mặt', '']);
+    return { saved: true, id: id };
+  }
+  if (b.action === 'adminCashDel') {
+    const sh = head_('ThuChi'), v = sh.getDataRange().getValues();
+    for (let i = 1; i < v.length; i++) if (String(v[i][1]) === String(b.id)) {
+      if (String(v[i][8])) throw new Error('Khoản này gắn với đơn ' + v[i][8] + ': hãy sửa ở thẻ Đơn hàng.');
+      sh.deleteRow(i + 1); return { saved: true };
+    }
+    throw new Error('Không tìm thấy khoản ' + b.id + '.');
   }
   if (b.action !== 'adminData') throw new Error('Yêu cầu không hợp lệ.');
   const tc = rows_('TruyCap'), dvs = {}; tc.forEach(function (r) { dvs[String(r[2])] = 1; });
   const acc = rows_('TaiKhoan'), od = rows_('DonHang'), dg = rows_('DanhGia'), tp = rows_('TacPham'), td = rows_('TienDo'), tt = rows_('TuongTac');
   const roles = {}; acc.forEach(function (r) { roles[r[3]] = (roles[r[3]] || 0) + 1; });
-  const paid = ['Đã nhận tiền', 'Đang giao', 'Đã giao'];
-  let revenue = 0, pending = 0; od.forEach(function (r) { if (paid.indexOf(String(r[13])) >= 0) revenue += Number(r[11]) || 0; if (String(r[13]) === 'Mới' || String(r[13]) === 'Chờ xác nhận chuyển khoản') pending++; });
+  head_('DonHang'); const tcx = rows_('ThuChi');
+  let revenue = 0, expense = 0, pending = 0, due = 0;
+  tcx.forEach(function (r) { if (String(r[3]) === 'Chi') expense += Number(r[6]) || 0; else revenue += Number(r[6]) || 0; });
+  od.forEach(function (r) { const st = String(r[13]); if (st === 'Mới' || st === 'Chờ xác nhận chuyển khoản') pending++;
+    if (st !== 'Đã hủy') due += Math.max(0, (Number(r[11]) || 0) - (Number(r[14]) || 0)); });
   const last = function (a, n, f) { return a.slice(-n).reverse().map(f); };
   return {
     sheetUrl: SpreadsheetApp.openById(ensure_()).getUrl(),
-    stats: { visits: tc.length, visitors: Object.keys(dvs).length, accounts: acc.length, roles: roles, orders: od.length, pending: pending, revenue: revenue, plays: td.length,
+    stats: { visits: tc.length, visitors: Object.keys(dvs).length, accounts: acc.length, roles: roles, orders: od.length, pending: pending, revenue: revenue, expense: expense, due: due, money: true, plays: td.length,
       stamps: td.filter(function (r) { return r[8] === 'Có'; }).length, surveys: rows_('KhaoSat').length,
       reviewsWait: dg.filter(function (r) { return String(r[6]).trim() !== 'Có' && String(r[6]).trim() !== 'Không'; }).length,
       worksWait: tp.filter(function (r) { return String(r[8]).trim() !== 'Có' && String(r[8]).trim() !== 'Không'; }).length,
       likes: tt.filter(function (r) { return r[1] === 'like'; }).length, shares: tt.filter(function (r) { return r[1] === 'share'; }).length },
-    orders: last(od, 80, function (r) { return { at: r[0], id: r[1], user: r[2], name: r[3], phone: String(r[4]), way: r[5], address: r[6], items: r[7], total: Number(r[11]) || 0, note: r[12], status: String(r[13]) }; }),
+    orders: last(od, 80, function (r) { return { at: r[0], id: r[1], user: r[2], name: r[3], phone: String(r[4]), way: r[5], address: r[6], items: r[7], total: Number(r[11]) || 0, note: r[12], status: String(r[13]), paid: Number(r[14]) || 0, paidAt: day_(r[15], true), paidBy: String(r[16] || '') }; }),
+    cash: last(tcx, 200, function (r) { return { at: r[0], id: r[1], day: day_(r[2], true), kind: String(r[3]), cat: String(r[4]), content: String(r[5]), amount: Number(r[6]) || 0, method: String(r[7]), order: String(r[8] || '') }; }),
     reviews: last(dg, 80, function (r) { return { at: r[0], id: r[1], name: r[2], about: r[3], stars: Number(r[4]) || 0, content: r[5], ok: String(r[6]).trim() }; }),
     works: last(tp, 60, function (r) { return { at: r[0], id: r[1], author: r[3], cls: r[4], kind: r[5], title: r[6], content: String(r[7]).slice(0, 600), ok: String(r[8]).trim() }; }),
     accounts: last(acc, 60, function (r) { return { at: r[0], user: r[1], name: r[2], role: r[3], school: r[4], cls: r[5] }; })
   };
+}
+
+/* ---- Sổ thu chi ---- */
+const PAID = ['Đã nhận tiền', 'Đang giao', 'Đã giao'];
+const METHODS = ['Chuyển khoản', 'Tiền mặt'];
+function money_(x) { const n = Math.round(Number(String(x == null ? '' : x).replace(/[^\d]/g, '')) || 0); if (n > 100000000) throw new Error('Số tiền quá lớn.'); return n; }
+/** Ngày dạng dd/MM/yyyy. Nhận chuỗi yyyy-mm-dd từ ô chọn ngày; để trống là hôm nay. */
+function day_(x, keep) {
+  if (x instanceof Date) return Utilities.formatDate(x, 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy');
+  const s = String(x == null ? '' : x).trim(), m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return m[3] + '/' + m[2] + '/' + m[1];
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
+  return keep ? s : Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy');
+}
+/** Bổ sung tiêu đề cột mới cho trang tính đã có từ trước (ví dụ 3 cột tiền của DonHang). */
+function head_(name) {
+  const sh = sheet_(name), h = SHEETS[name], cur = sh.getRange(1, 1, 1, h.length).getValues()[0];
+  if (cur.join('|') !== h.join('|')) sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold').setBackground('#1d5c34').setFontColor('#ffffff');
+  return sh;
+}
+/** Mỗi đơn có tối đa một dòng "Thu – Bán trà" trong ThuChi, luôn khớp với số tiền đã nhận của đơn. */
+function cashOrder_(r, amt, way, day) {
+  const sh = head_('ThuChi'), v = sh.getDataRange().getValues(), id = String(r[1]);
+  let row = 0; for (let i = 1; i < v.length; i++) if (String(v[i][8]) === id) { row = i + 1; break; }
+  if (!amt) { if (row) sh.deleteRow(row); return; }
+  const line = [new Date(), 'TC' + id, day || day_(), 'Thu', 'Bán trà', clean_('Đơn ' + id + ' · ' + (r[3] || 'Khách') + ' · ' + r[7], 200), amt, way || 'Chuyển khoản', id];
+  if (row) sh.getRange(row, 1, 1, line.length).setValues([line]); else sh.appendRow(line);
 }
 
 function sheet_(name) {

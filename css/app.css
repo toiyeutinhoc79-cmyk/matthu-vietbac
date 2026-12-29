@@ -1307,3 +1307,18 @@ pre.cap{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 "Be Vietnam Pr
  .rv{opacity:1!important;transform:none!important}
 }
 .qrtool .chip.on{background:var(--wax);border-color:var(--wax);color:#fff}
+/* v18 Sổ thu chi */
+.apill.x{background:var(--card);color:var(--mut)}
+.admpay{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.admpd{margin-top:8px}.admpd summary{cursor:pointer;font-weight:700;color:var(--tea);display:inline-flex;align-items:center;gap:6px}
+.admpf,.admcg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px;align-items:end}
+.admpf label,.admcg label{display:grid;gap:4px;font-size:13.5px;font-weight:700;color:var(--mut)}
+.admpf input,.admpf select,.admcg input,.admcg select{font:500 15px "Be Vietnam Pro",sans-serif;min-height:42px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.admpf .row{gap:8px;flex-wrap:wrap}.admcg .w{grid-column:1/-1}
+.admsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.admsum div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}.admsum small{display:block;color:var(--mut);font-weight:700}.admsum b{font-size:22px}
+.admsum .g b{color:#15803d}.admsum .r b{color:#b91c1c}.admsum .y b{color:#b45309}
+.admcf{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:16px;background:var(--card)}.admcf h3{margin:0 0 8px;display:flex;align-items:center;gap:6px}.admcf>.btn{margin-top:12px}
+.admseg{display:flex;gap:16px;flex-wrap:wrap;font-weight:700}.admseg input{accent-color:var(--tea)}
+.admtbl td.r,.admtbl th.r{text-align:right;white-space:nowrap}
+.admseg label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.admseg input[type=radio]{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none}
