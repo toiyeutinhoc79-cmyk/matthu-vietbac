@@ -172,7 +172,7 @@ $("#sndBtn").onclick=()=>{const m=FX.toggle();header();toast(m?"Đã tắt âm t
 $("#cartBtn").onclick=()=>Cart.open();$("#dClose").onclick=()=>Cart.close();$("#dback").onclick=()=>Cart.close();
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){Modal.close();Cart.close()}});
 document.addEventListener("click",e=>{const a=e.target.closest("a[data-close]");if(a)Modal.close()});
-const TIPS=["Vào Phòng học để làm thơ lục bát và thử kinh doanh Trà Mật thư!","Mẹo: giải mật thư bằng bảng A=1, B=2 … Z=26.","Đạt 2 sao ở mỗi trạm để nhận con dấu.","Đủ 4 dấu được giảm 10% khi mua trà!","Mua trà xong, quét mã VietQR là chuyển khoản được ngay.","Nước pha chè ngon nhất khoảng 80 – 85 °C."];
+const TIPS=["Vào Phòng học để làm thơ lục bát và thử kinh doanh Trà Mật thư!","Mẹo: giải mật thư bằng bảng A=1, B=2 … Z=26.","Đạt 2 sao ở mỗi trạm để nhận con dấu.","Đủ 4 dấu được giảm 10% khi mua trà!","Mua trà xong, quét mã VietQR là chuyển khoản được ngay.","Tráng ấm bằng nước sôi để chè thơm hơn."];
 $("#mascot").onclick=()=>{FX.play("click");FX.say(FX.pick(TIPS),"think")};
 
 const VIEWS=["gioi-thieu","ban-do","phong-hoc","mo-phong","ngu-van","gdcd","cua-hang","lan-toa","khao-sat","quan-tri","ho-chieu","du-an","kho-ki-uc","ma-qr"];
