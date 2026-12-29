@@ -1260,3 +1260,26 @@ pre.cap{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 "Be Vietnam Pr
 .tag.zt{background:#e0f0ff;color:#0068ff;display:inline-flex;align-items:center;gap:4px}
 .sales1{display:flex;gap:10px;align-items:flex-start;background:#eef7ee;border:1px solid #cfe5d2;border-radius:14px;padding:12px 14px;margin:0 0 14px}.sales1 .ic{color:#1d5c34;flex:none;margin-top:2px}
 .sales1 b{display:block;color:#1d5c34}.sales1 span{font-size:.9rem;color:#2c3b31}
+/* v16 Kho kí ức */
+.kuhero h1{margin:4px 0 8px}.kprog{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px}.kprog i{flex:1 1 180px;max-width:320px;height:8px;border-radius:9px;background:#ffffff26;overflow:hidden}.kprog em{display:block;height:100%;background:var(--wax);transition:width .4s}
+.kchips{gap:8px;margin-bottom:18px}
+.kline{position:relative;display:grid;gap:22px;padding-left:22px;border-left:3px solid var(--line);margin-left:6px}
+.ku{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid;grid-template-columns:minmax(0,260px) 1fr}
+.ku::before{content:"";position:absolute;left:-33px;top:22px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--tea)}
+.ku.seen::before{background:var(--tea)}
+.kuh{position:relative;min-height:170px;background:linear-gradient(150deg,var(--tea),var(--teaD))}
+.kuh img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.35) saturate(.85)}
+.kuy{position:absolute;left:12px;top:12px;background:var(--wax);color:#fff;font-weight:800;font-size:14px;padding:4px 10px;border-radius:999px}
+.kuc{position:absolute;left:12px;bottom:12px;background:#000a;color:#fff;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px}
+.kub{padding:16px 18px 18px}.kub h3{margin:0 0 4px;font-size:20px}.kub>p{margin:8px 0}
+.kup{margin:10px 0;padding:10px 14px;border-left:4px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent);border-radius:0 10px 10px 0;font-style:italic;line-height:1.6}
+.kup cite{display:block;margin-top:4px;font-size:13px;font-style:normal;color:var(--mut)}
+.kuy2{margin:10px 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--tea) 9%,transparent)}.kuy2 b{display:flex;align-items:center;gap:6px;color:var(--tea)}.kuy2 p{margin:4px 0 0}
+.kud{margin:8px 0;border:1px dashed var(--line);border-radius:12px;padding:8px 12px}.kud summary{cursor:pointer;font-weight:700;display:flex;align-items:center;gap:6px}.kud p{margin:6px 0}
+.kuv{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.kvl{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:#c4302b;color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+.kvl.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.kua{gap:8px;flex-wrap:wrap}
+.kulink{display:flex;align-items:center;gap:8px;margin:8px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--gold) 12%,transparent);color:var(--ink);font-weight:700;text-decoration:none}
+.kunote{margin-top:18px}
+@media(max-width:760px){.ku{grid-template-columns:1fr}.kuh{min-height:0;aspect-ratio:16/8}.kline{padding-left:16px;margin-left:2px}.ku::before{left:-26px}}
