@@ -1,7 +1,7 @@
 /* Cửa hàng Trà Mật thư: sản phẩm thật của nhóm, chi tiết, giỏ hàng, đặt hàng và thanh toán VietQR */
 const OCC={tet:"Quà Tết",thayco:"Tri ân thầy cô",dulich:"Quà du lịch",ban:"Tặng bạn bè"};
 const LINES={all:"Tất cả",hop:"Hộp quà",goi:"Gói chè",tui:"Túi quà"};
-const BREW=[["cup","Tráng ấm, chén bằng nước sôi cho nóng đều."],["scale","Cho 5 – 7 g chè (khoảng 1 thìa đầy) vào ấm."],["thermo","Rót nước 80 – 85 °C, tráng nhanh rồi đổ đi để chè “thức dậy”."],["clock","Rót nước lần hai, hãm 2 – 3 phút rồi rót ra chén. Pha được 3 – 4 nước."]];
+const BREW=[["cup","Tráng ấm, chén bằng nước sôi cho nóng đều."],["scale","Cho 5 – 7 g chè (khoảng 1 thìa đầy) vào ấm."],["thermo","Rót nước sôi vào."],["clock","Rót nước lần hai, hãm 2 – 3 phút rồi rót ra chén."]];
 const SCHOOL_TEA=(window.MTVB_CONFIG||{}).school||"Trường THCS Vạn Xuân";
 /* Giá theo Bảng báo giá chè Thái Nguyên của nhóm: 100 g 30.000 đ · 200 g 60.000 đ · 500 g 150.000 đ */
 const PRICE=[["100 g",30000],["200 g",60000],["500 g",150000]];
