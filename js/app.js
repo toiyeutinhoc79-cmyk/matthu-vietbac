@@ -76,11 +76,12 @@ let tok=0;
 const renderTram=id=>{const i=S.findIndex(o=>o.id===id),o=S[i];if(!o){location.hash="ban-do";return}
  const g=GAME[o.id],my=++tok;Games.stop();
  $("#tram").innerHTML=`<a class="backl" href="#ban-do">${ic("back",18)} Về bản đồ</a>
- <div class="tgrid"><div class="tinfo"><div class="tph"><img src="${o.img}" alt="${esc(o.n)}"><span class="tno">Trạm ${i+1}/${S.length}</span></div><h1>${esc(o.n)}</h1><p class="m">${ic("pin",16)} ${esc(o.p)}</p><div class="tags" style="margin:8px 0 12px">${o.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div><p>${esc(o.story)}</p>${Memory.list.filter(m=>m.st===o.id).map(m=>`<a class="kulink" href="#ku-${m.id}">${ic("film",16)} Kho kí ức: ${esc(m.t)}</a>`).join("")}
+ <div class="tgrid"><div class="tinfo"><div class="tph"><img src="${o.img}" alt="${esc(o.n)}"><span class="tno">Trạm ${i+1}/${S.length}</span></div><h1>${esc(o.n)}</h1><p class="m">${ic("pin",16)} ${esc(o.p)}</p><div class="tags" style="margin:8px 0 12px">${o.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div><p>${esc(o.story)}</p><button class="btn alt sm2 tqr" id="tramQr">${ic("qr",16)} Mã QR trạm này</button>${Memory.list.filter(m=>m.st===o.id).map(m=>`<a class="kulink" href="#ku-${m.id}">${ic("film",16)} Kho kí ức: ${esc(m.t)}</a>`).join("")}
   <div class="gcard">${ic(g.icon,28)}<div><b>${g.name}</b><span>${g.how}</span></div></div>${deep(o.id)}</div>
   <div><ol class="steps3" id="steps3">${["Giải mật thư","Chơi trò chơi","Nhận con dấu"].map((t,k)=>`<li data-s="${k}"><i>${k+1}</i>${t}</li>`).join("")}</ol><div class="gstage" id="gst"></div></div></div>`;
  const el=$("#gst"),step=k=>document.querySelectorAll("#steps3 li").forEach((l,j)=>{l.classList.toggle("on",j===k);l.classList.toggle("done",j<k)});
  const alive=()=>my===tok&&location.hash==="#tram-"+o.id;
+ {const q=$("#tramQr");if(q)q.onclick=()=>QR.open("Trạm "+(i+1)+": "+o.n,[{t:"Trạm "+(i+1)+": "+o.n,s:o.p,u:QR.url("tram-"+o.id),c:"#123d22"}])}
  const focus=()=>{const r=$("#steps3").getBoundingClientRect();if(r.top<0||r.top>innerHeight*.45)$("#steps3").scrollIntoView({behavior:"smooth",block:"start"})};
  const intro=()=>{step(1);const b=st.best[o.id]||0;
   el.innerHTML=`<div class="gintro pop"><div class="gico">${ic(g.icon,46)}</div><h2>${g.name}</h2><p>${g.how}</p>${b?`<p>Kỷ lục của bạn: ${starRow(b)}</p>`:""}<button class="btn big" id="play">${ic("play",20)} ${b?"Chơi lại":"Bắt đầu chơi"}</button><button class="linkbtn" id="recip">${ic("mail",16)} Xem lại mật thư</button></div>`;
@@ -174,7 +175,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("a[data-close]");
 const TIPS=["Vào Phòng học để làm thơ lục bát và thử kinh doanh Trà Mật thư!","Mẹo: giải mật thư bằng bảng A=1, B=2 … Z=26.","Đạt 2 sao ở mỗi trạm để nhận con dấu.","Đủ 4 dấu được giảm 10% khi mua trà!","Mua trà xong, quét mã VietQR là chuyển khoản được ngay.","Nước pha chè ngon nhất khoảng 80 – 85 °C."];
 $("#mascot").onclick=()=>{FX.play("click");FX.say(FX.pick(TIPS),"think")};
 
-const VIEWS=["gioi-thieu","ban-do","phong-hoc","mo-phong","ngu-van","gdcd","cua-hang","lan-toa","khao-sat","quan-tri","ho-chieu","du-an","kho-ki-uc"];
+const VIEWS=["gioi-thieu","ban-do","phong-hoc","mo-phong","ngu-van","gdcd","cua-hang","lan-toa","khao-sat","quan-tri","ho-chieu","du-an","kho-ki-uc","ma-qr"];
 const roombar=()=>document.querySelectorAll(".roombar").forEach(b=>{const r=b.dataset.r;b.innerHTML=`<div class="rbin">${[["hoc","#phong-hoc","list","Lộ trình 3 môn"],["lab","#mo-phong","flask","Mô phỏng"],["van","#ngu-van","book","Ngữ văn"],["cd","#gdcd","shield","GDCD"]].map(x=>`<a href="${x[1]}" class="${x[0]} ${x[0]===r?"on":""}">${ic(x[2],18)}<span>${x[3]}</span></a>`).join("")}</div>`});
 roombar();
 let prevV="";
@@ -183,8 +184,8 @@ const route=()=>{let h=(location.hash||"#gioi-thieu").slice(1);if(h==="danh-gia"
  if(v!=="mo-phong")Lab.leave();if(v!=="ngu-van"&&v!=="gdcd")Rooms.leave();if(v!=="tram"){Games.stop();tok++}if(v!=="kho-ki-uc")Memory.leave();
  Modal.close();Cart.close();
  document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));
- document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="tram"?"ban-do":(v==="ngu-van"||v==="gdcd"||v==="mo-phong")?"phong-hoc":v==="lan-toa"?"cua-hang":v)));
- if(v==="gioi-thieu")renderLanding();if(v==="ban-do"){renderHome();drawMap()}if(v==="tram")renderTram(h.slice(5));if(v==="cua-hang")renderShop();if(v==="ho-chieu")renderPass();if(v==="kho-ki-uc"){Memory.show($("#kuIn"),h.startsWith("ku-")?h.slice(3):null);App.reveal()}
+ document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="tram"?"ban-do":(v==="ngu-van"||v==="gdcd"||v==="mo-phong")?"phong-hoc":v==="lan-toa"?"cua-hang":v==="ma-qr"?"kho-ki-uc":v)));
+ if(v==="gioi-thieu")renderLanding();if(v==="ban-do"){renderHome();drawMap()}if(v==="tram")renderTram(h.slice(5));if(v==="cua-hang")renderShop();if(v==="ho-chieu")renderPass();if(v==="ma-qr"){QR.sheet($("#qrIn"));App.reveal()}if(v==="kho-ki-uc"){Memory.show($("#kuIn"),h.startsWith("ku-")?h.slice(3):null);App.reveal()}
  if(v==="quan-tri"){Admin.show($("#admIn"));App.reveal()}if(v==="khao-sat"){Survey.show($("#surIn"));App.reveal()}if(v==="lan-toa"){Promo.show(window._pgTo);window._pgTo=null;App.reveal()}if(v==="phong-hoc")Hoc.show(h.startsWith("bai-")?h.slice(4):null);if(v==="mo-phong")Lab.show(h.startsWith("sim-")?h.slice(4):null);if(v==="ngu-van")Rooms.show("van",h.startsWith("van-")?h.slice(4):null);if(v==="gdcd")Rooms.show("cd",h.startsWith("cd-")?h.slice(3):null);
  if((v!==prevV||v==="tram"||v==="phong-hoc"))window.scrollTo(0,0);prevV=v};
 window.addEventListener("hashchange",route);
@@ -195,5 +196,5 @@ document.querySelectorAll("[data-school]").forEach(e=>e.textContent=CFG.school||
 document.addEventListener("click",e=>{const a=e.target.closest("[data-jump]");if(!a)return;e.preventDefault();const go=()=>{const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth"})};if(location.hash!==a.getAttribute("href")){location.hash=a.getAttribute("href");setTimeout(go,120)}else go()});
 const h0=location.hash;header();Cart.badge();route();Live.visit();
 let seen=false;try{seen=localStorage.getItem("mtvb_guest_ok")==="1"}catch(e){}
-if(!u0&&!seen&&!/^#(sim-|khao-sat|quan-tri|danh-gia|kho-ki-uc|ku-)/.test(h0))setTimeout(()=>auth("reg"),700);
+if(!u0&&!seen&&!/^#(sim-|khao-sat|quan-tri|danh-gia|kho-ki-uc|ku-|ma-qr)/.test(h0))setTimeout(()=>auth("reg"),700);
 }
